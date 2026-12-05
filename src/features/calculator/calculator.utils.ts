@@ -4,9 +4,18 @@ import { parseDateInput, toDateInput } from '#/lib/calendar-date'
 
 export const INTEREST_RATE_OPTIONS = [2, 2.5, 3] as const
 export const COMPOUNDING_MONTH_OPTIONS = [12, 6] as const
+export const SMALL_CREDIT_THRESHOLD = 5000
 
 export type InterestRateOption = (typeof INTEREST_RATE_OPTIONS)[number]
 export type CompoundingMonths = (typeof COMPOUNDING_MONTH_OPTIONS)[number]
+
+/** Credit under 5,000 defaults to 3% monthly; 5,000 or more defaults to 2%. */
+export function defaultInterestRateForCredit(credit: number): InterestRateOption {
+  if (Number.isFinite(credit) && credit < SMALL_CREDIT_THRESHOLD) {
+    return 3
+  }
+  return 2
+}
 
 export function toDayValue(value: Date) {
   return toDateInput(value)

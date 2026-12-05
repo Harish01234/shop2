@@ -4,6 +4,7 @@ import {
   COMPOUNDING_MONTH_OPTIONS,
   INTEREST_RATE_OPTIONS,
   calculateCreditInterest,
+  defaultInterestRateForCredit,
   formatCalculatorMoney,
   formatElapsedDuration,
   todayDayValue,
@@ -95,6 +96,7 @@ export function CreditInterestCalculator() {
 
     setSelectedJinis(jinis)
     setCredit(String(jinis.credit))
+    setInterestRate(defaultInterestRateForCredit(jinis.credit))
     setStartDate(toDateInput(jinis.date))
   }
 
@@ -135,7 +137,8 @@ export function CreditInterestCalculator() {
       <CardHeader className="gap-0.5">
         <CardTitle>Credit Interest Calculator</CardTitle>
         <CardDescription>
-          Extra days round up to the next full month.
+          Extra days round up to the next full month. Credit under 5,000
+          defaults to 3% monthly; 5,000 or more defaults to 2%.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -173,7 +176,12 @@ export function CreditInterestCalculator() {
                 required
                 value={credit}
                 onChange={(event) => {
-                  setCredit(event.target.value)
+                  const nextCredit = event.target.value
+                  setCredit(nextCredit)
+                  const amount = Number(nextCredit)
+                  if (nextCredit.trim() !== '' && Number.isFinite(amount)) {
+                    setInterestRate(defaultInterestRateForCredit(amount))
+                  }
                   handleInputChange()
                 }}
                 className="h-9"
