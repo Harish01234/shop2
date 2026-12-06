@@ -12,6 +12,7 @@ import {
   paginationArgs,
 } from '#/lib/pagination'
 import { buildLinkOptionsSearchWhere, withActiveLinkOptionsFilter } from '#/lib/link-options-search'
+import { aggregateDecimal } from '#/features/jinis/jinis.utils'
 
 import type {
   CreateJinisInput,
@@ -122,9 +123,7 @@ async function buildJinisWhereFilters(data: ListJinisInput) {
         lte: dayEnd(data.date),
       },
     })
-  }
-
-  if (data.from || data.to) {
+  } else if (data.from || data.to) {
     filters.push({
       date: {
         ...(data.from ? { gte: dayStart(data.from) } : {}),
@@ -145,10 +144,10 @@ export async function listJinisRecords(data: ListJinisInput) {
   })
   const andClause = filterWhere?.AND ?? []
 
-  const [records, total, allCount, activeCount] = await Promise.all([
+  const [records, total, allCount, activeCount, sums] = await Promise.all([
     prisma.jinis.findMany({
       where,
-      orderBy: { slNo: data.slNoSort ?? 'desc' },
+      orderBy: [{ slNo: data.slNoSort ?? 'desc' }, { id: 'asc' }],
       skip,
       take,
       select: jinisListSelect,
@@ -158,6 +157,10 @@ export async function listJinisRecords(data: ListJinisInput) {
     prisma.jinis.count({
       where: { AND: [...andClause, { active: true }] },
     }),
+    prisma.jinis.aggregate({
+      where,
+      _sum: { credit: true, goldWeight: true, silverWeight: true },
+    }),
   ])
 
   return {
@@ -165,6 +168,11 @@ export async function listJinisRecords(data: ListJinisInput) {
     total,
     allCount,
     activeCount,
+    summary: {
+      credit: sums._sum.credit ?? 0,
+      goldWeight: aggregateDecimal(sums._sum.goldWeight),
+      silverWeight: aggregateDecimal(sums._sum.silverWeight),
+    },
     page,
     pageSize,
   }

@@ -25,6 +25,7 @@ type InterestTableProps = {
   onCreate: () => void
   onEdit: (record: InterestRecord) => void
   onDelete: (record: InterestRecord) => void
+  filtered?: boolean
 }
 
 export function InterestTable({
@@ -32,22 +33,28 @@ export function InterestTable({
   onCreate,
   onEdit,
   onDelete,
+  filtered = false,
 }: InterestTableProps) {
   if (records.length === 0) {
     return (
       <Empty className="rounded-xl border border-dashed border-border">
         <EmptyHeader>
-          <EmptyTitle>No Interest yet</EmptyTitle>
+          <EmptyTitle>
+            {filtered ? 'No matching records' : 'No Interest yet'}
+          </EmptyTitle>
           <EmptyDescription>
-            Create Interest when you record a payment against Jinis, JinisChara,
-            or a person.
+            {filtered
+              ? 'No records match these filters.'
+              : 'Create Interest when you record a payment against Jinis, JinisChara, or a person.'}
           </EmptyDescription>
         </EmptyHeader>
-        <EmptyContent>
-          <Button type="button" onClick={onCreate}>
-            Create Interest
-          </Button>
-        </EmptyContent>
+        {filtered ? null : (
+          <EmptyContent>
+            <Button type="button" onClick={onCreate}>
+              Create Interest
+            </Button>
+          </EmptyContent>
+        )}
       </Empty>
     )
   }

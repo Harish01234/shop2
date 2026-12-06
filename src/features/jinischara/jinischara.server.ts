@@ -45,10 +45,10 @@ export async function listJinisCharaRecords(data: ListJinisCharaInput) {
   })
   const andClause = filterWhere?.AND ?? []
 
-  const [records, total, allCount, activeCount] = await Promise.all([
+  const [records, total, allCount, activeCount, sums] = await Promise.all([
     prisma.jinisChara.findMany({
       where,
-      orderBy: { date: 'desc' },
+      orderBy: [{ date: 'desc' }, { id: 'asc' }],
       skip,
       take,
       select: jinisCharaListSelect,
@@ -58,9 +58,21 @@ export async function listJinisCharaRecords(data: ListJinisCharaInput) {
     prisma.jinisChara.count({
       where: { AND: [...andClause, { active: true }] },
     }),
+    prisma.jinisChara.aggregate({
+      where,
+      _sum: { credit: true },
+    }),
   ])
 
-  return { records, total, allCount, activeCount, page, pageSize }
+  return {
+    records,
+    total,
+    allCount,
+    activeCount,
+    summary: { credit: sums._sum.credit ?? 0 },
+    page,
+    pageSize,
+  }
 }
 
 export async function listJinisCharaLinkOptions(query?: string) {
@@ -147,9 +159,7 @@ async function buildJinisCharaWhereFilters(data: ListJinisCharaInput) {
         lte: dayEnd(data.date),
       },
     })
-  }
-
-  if (data.from || data.to) {
+  } else if (data.from || data.to) {
     filters.push({
       date: {
         ...(data.from ? { gte: dayStart(data.from) } : {}),

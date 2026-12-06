@@ -31,6 +31,7 @@ type JinisTableProps = {
   onDelete: (record: JinisRecord) => void
   onToggleActive: (record: JinisRecord, active: boolean) => void
   togglingId?: string | null
+  filtered?: boolean
 }
 
 export function JinisTable({
@@ -42,21 +43,26 @@ export function JinisTable({
   onDelete,
   onToggleActive,
   togglingId,
+  filtered = false,
 }: JinisTableProps) {
   if (records.length === 0) {
     return (
       <Empty className="rounded-xl border border-dashed border-border">
         <EmptyHeader>
-          <EmptyTitle>No Jinis yet</EmptyTitle>
+          <EmptyTitle>{filtered ? 'No matching records' : 'No Jinis yet'}</EmptyTitle>
           <EmptyDescription>
-            Create Jinis when you take gold or silver and give a loan.
+            {filtered
+              ? 'No records match these filters.'
+              : 'Create Jinis when you take gold or silver and give a loan.'}
           </EmptyDescription>
         </EmptyHeader>
-        <EmptyContent>
-          <Button type="button" onClick={onCreate}>
-            Create Jinis
-          </Button>
-        </EmptyContent>
+        {filtered ? null : (
+          <EmptyContent>
+            <Button type="button" onClick={onCreate}>
+              Create Jinis
+            </Button>
+          </EmptyContent>
+        )}
       </Empty>
     )
   }

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { AlertCircleIcon } from 'lucide-react'
@@ -7,10 +7,13 @@ import { AdvanceSearchFilter } from '#/features/jinischara/component/AdvanceSear
 import { JinisCharaModal } from '#/features/jinischara/component/jinischara-modal'
 import { JinisCharaTable } from '#/features/jinischara/component/jinischara-table'
 import {
+  countActiveFilters,
   filtersFromSearch,
   parseJinisCharaSearch,
   type JinisCharaFilterValues,
 } from '#/features/jinischara/jinischara.filters'
+import { clampedListPage } from '#/lib/pagination'
+import { loadListQuery } from '#/lib/query-options'
 import {
   useDeleteJinisChara,
   useJinisCharaList,
@@ -38,6 +41,8 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { ListPagination } from '@/components/list-pagination'
+import { ListSummary, useListSummaryLoading } from '@/components/list-summary'
+import { formatJinisCredit } from '#/features/jinis/jinis.utils'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/jinischara/')({
@@ -46,7 +51,8 @@ export const Route = createFileRoute('/jinischara/')({
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => {
     const filters = filtersFromSearch(deps)
-    return context.queryClient.ensureQueryData(
+    return loadListQuery(
+      context.queryClient,
       jinisCharaListQueryOptions(deps.view, filters, deps.page),
     )
   },
@@ -125,8 +131,12 @@ function JinisCharaListPage() {
   )
 
   const records = listQuery.data?.records ?? []
-  const totalCount = listQuery.data?.allCount ?? 0
-  const activeCount = listQuery.data?.activeCount ?? 0
+  const matchingTotal = listQuery.data?.total ?? 0
+  const summaryLoading = useListSummaryLoading(
+    JSON.stringify({ view: currentView, filters }),
+    listQuery.isFetching,
+    Boolean(listQuery.data),
+  )
   const togglingId = toggleMutation.isPending
     ? (toggleMutation.variables?.record.id ?? null)
     : null
@@ -144,6 +154,17 @@ function JinisCharaListPage() {
     },
     [currentView, navigate],
   )
+
+  useEffect(() => {
+    const data = listQuery.data
+    if (!data || listQuery.isPlaceholderData) return
+    const nextPage = clampedListPage(page, data.total, data.pageSize)
+    if (nextPage === page) return
+    void navigate({
+      replace: true,
+      search: (prev) => ({ ...prev, page: nextPage }),
+    })
+  }, [listQuery.data, listQuery.isPlaceholderData, navigate, page])
 
   function openCreateModal() {
     setEditingRecord(undefined)
@@ -168,6 +189,10 @@ function JinisCharaListPage() {
     } catch {
       // Error toast is handled by the mutation.
     }
+  }
+
+  if (!listQuery.data && listQuery.isPending) {
+    return <JinisCharaListPending />
   }
 
   return (
@@ -225,11 +250,24 @@ function JinisCharaListPage() {
       <AdvanceSearchFilter
         filters={filters}
         onChange={handleFiltersChange}
-        totalCount={totalCount}
-        activeCount={activeCount}
+        totalCount={matchingTotal}
+        pending={listQuery.isFetching}
       />
 
-      {listQuery.isError && records.length === 0 ? (
+      {listQuery.data ? (
+        <ListSummary
+          loading={summaryLoading}
+          items={[
+            { label: 'Matching records', value: String(listQuery.data.total) },
+            {
+              label: 'Total credit',
+              value: formatJinisCredit(listQuery.data.summary?.credit ?? 0),
+            },
+          ]}
+        />
+      ) : null}
+
+      {listQuery.isError ? (
         <Alert variant="destructive">
           <AlertCircleIcon />
           <AlertTitle>Could not load JinisChara</AlertTitle>
@@ -237,14 +275,19 @@ function JinisCharaListPage() {
         </Alert>
       ) : null}
 
-      <JinisCharaTable
-        records={records}
-        onCreate={openCreateModal}
-        onEdit={openEditModal}
-        onDelete={setDeleteTarget}
-        onToggleActive={handleToggleActive}
-        togglingId={togglingId}
-      />
+      {listQuery.isFetching && records.length === 0 ? (
+        <Skeleton className="h-64 w-full rounded-xl" />
+      ) : (
+        <JinisCharaTable
+          records={records}
+          onCreate={openCreateModal}
+          onEdit={openEditModal}
+          onDelete={setDeleteTarget}
+          onToggleActive={handleToggleActive}
+          togglingId={togglingId}
+          filtered={countActiveFilters(filters) > 0}
+        />
+      )}
 
       <ListPagination
         page={listQuery.data?.page ?? page}

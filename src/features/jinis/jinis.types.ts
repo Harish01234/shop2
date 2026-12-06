@@ -62,7 +62,14 @@ export type JinisRecord = {
   updatedAt?: Date | string
 }
 
+export type JinisListSummary = {
+  credit: number
+  goldWeight: string
+  silverWeight: string
+}
+
 export type JinisListResult = PaginatedList<JinisRecord> & {
   allCount: number
   activeCount: number
+  summary: JinisListSummary
 }

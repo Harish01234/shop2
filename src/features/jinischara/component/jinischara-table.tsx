@@ -28,6 +28,7 @@ type JinisCharaTableProps = {
   onDelete: (record: JinisCharaRecord) => void
   onToggleActive: (record: JinisCharaRecord, active: boolean) => void
   togglingId?: string | null
+  filtered?: boolean
 }
 
 export function JinisCharaTable({
@@ -37,21 +38,28 @@ export function JinisCharaTable({
   onDelete,
   onToggleActive,
   togglingId,
+  filtered = false,
 }: JinisCharaTableProps) {
   if (records.length === 0) {
     return (
       <Empty className="rounded-xl border border-dashed border-border">
         <EmptyHeader>
-          <EmptyTitle>No JinisChara yet</EmptyTitle>
+          <EmptyTitle>
+            {filtered ? 'No matching records' : 'No JinisChara yet'}
+          </EmptyTitle>
           <EmptyDescription>
-            Create JinisChara when you record a percentage loan.
+            {filtered
+              ? 'No records match these filters.'
+              : 'Create JinisChara when you record a percentage loan.'}
           </EmptyDescription>
         </EmptyHeader>
-        <EmptyContent>
-          <Button type="button" onClick={onCreate}>
-            Create JinisChara
-          </Button>
-        </EmptyContent>
+        {filtered ? null : (
+          <EmptyContent>
+            <Button type="button" onClick={onCreate}>
+              Create JinisChara
+            </Button>
+          </EmptyContent>
+        )}
       </Empty>
     )
   }

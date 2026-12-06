@@ -35,4 +35,12 @@ export function formatJinisCredit(value: number) {
   return `₹${value.toLocaleString('en-IN')}`
 }
 
+/** Sum of a Decimal column. A null sum is zero, still at 3 decimal places. */
+export function aggregateDecimal(
+  value: { toFixed(digits: number): string } | null | undefined,
+) {
+  if (value == null) return '0.000'
+  return value.toFixed(3)
+}
+
 export { getErrorMessage } from '#/lib/form-error'

@@ -45,7 +45,13 @@ export type InterestRecord = {
   } | null
 }
 
-export type InterestListResult = PaginatedList<InterestRecord>
+export type InterestListSummary = {
+  amount: number
+}
+
+export type InterestListResult = PaginatedList<InterestRecord> & {
+  summary: InterestListSummary
+}
 export type InterestImportPreviewInput = z.infer<
   typeof interestImportPreviewInputSchema
 >

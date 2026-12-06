@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { AlertCircleIcon } from 'lucide-react'
@@ -6,10 +6,13 @@ import { AlertCircleIcon } from 'lucide-react'
 import { AdvanceSearchFilter } from '#/features/jinis/component/AdvanceSearchFilter'
 import {
   buildJinisSearch,
+  countActiveFilters,
   filtersFromSearch,
   parseJinisSearch,
   type JinisFilterValues,
 } from '#/features/jinis/jinis.filters'
+import { clampedListPage } from '#/lib/pagination'
+import { loadListQuery } from '#/lib/query-options'
 import {
   useDeleteJinis,
   useJinisList,
@@ -36,6 +39,8 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { ListPagination } from '@/components/list-pagination'
+import { ListSummary, useListSummaryLoading } from '@/components/list-summary'
+import { formatJinisCredit, formatJinisWeight } from '#/features/jinis/jinis.utils'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/jinis/')({
@@ -43,7 +48,8 @@ export const Route = createFileRoute('/jinis/')({
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => {
     const filters = filtersFromSearch(deps)
-    return context.queryClient.ensureQueryData(
+    return loadListQuery(
+      context.queryClient,
       jinisListQueryOptions(deps.view, filters, deps.page, deps.slNoSort),
     )
   },
@@ -119,8 +125,13 @@ function JinisListPage() {
   const [deleteTarget, setDeleteTarget] = useState<JinisRecord | null>(null)
 
   const records = jinisQuery.data?.records ?? []
-  const totalCount = jinisQuery.data?.allCount ?? 0
-  const activeCount = jinisQuery.data?.activeCount ?? 0
+  const matchingTotal = jinisQuery.data?.total ?? 0
+  const summary = jinisQuery.data?.summary
+  const summaryLoading = useListSummaryLoading(
+    JSON.stringify({ view: currentView, filters }),
+    jinisQuery.isFetching,
+    Boolean(jinisQuery.data),
+  )
   const togglingId = toggleJinisMutation.isPending
     ? (toggleJinisMutation.variables?.record.id ?? null)
     : null
@@ -137,6 +148,17 @@ function JinisListPage() {
     },
     [currentView, navigate, slNoSort],
   )
+
+  useEffect(() => {
+    const data = jinisQuery.data
+    if (!data || jinisQuery.isPlaceholderData) return
+    const nextPage = clampedListPage(page, data.total, data.pageSize)
+    if (nextPage === page) return
+    void navigate({
+      replace: true,
+      search: (prev) => ({ ...prev, page: nextPage }),
+    })
+  }, [jinisQuery.data, jinisQuery.isPlaceholderData, navigate, page])
 
   function toggleSlNoSort() {
     void navigate({
@@ -171,6 +193,10 @@ function JinisListPage() {
     } catch {
       // Error toast is handled by the mutation.
     }
+  }
+
+  if (!jinisQuery.data && jinisQuery.isPending) {
+    return <JinisListPending />
   }
 
   return (
@@ -228,11 +254,33 @@ function JinisListPage() {
       <AdvanceSearchFilter
         filters={filters}
         onChange={handleFiltersChange}
-        totalCount={totalCount}
-        activeCount={activeCount}
+        totalCount={matchingTotal}
+        pending={jinisQuery.isFetching}
       />
 
-      {jinisQuery.isError && records.length === 0 ? (
+      {jinisQuery.data ? (
+        <ListSummary
+          loading={summaryLoading}
+          items={[
+            { label: 'Matching records', value: String(jinisQuery.data.total) },
+            {
+              label: 'Total loan',
+              value: formatJinisCredit(summary?.credit ?? 0),
+            },
+            {
+              label: 'Gold weight',
+              value: formatJinisWeight(summary?.goldWeight ?? '0.000') ?? '0.000 g',
+            },
+            {
+              label: 'Silver weight',
+              value:
+                formatJinisWeight(summary?.silverWeight ?? '0.000') ?? '0.000 g',
+            },
+          ]}
+        />
+      ) : null}
+
+      {jinisQuery.isError ? (
         <Alert variant="destructive">
           <AlertCircleIcon />
           <AlertTitle>Could not load Jinis</AlertTitle>
@@ -242,16 +290,21 @@ function JinisListPage() {
         </Alert>
       ) : null}
 
-      <JinisTable
-        records={records}
-        slNoSort={slNoSort}
-        onSlNoSortToggle={toggleSlNoSort}
-        onCreate={openCreateModal}
-        onEdit={openEditModal}
-        onDelete={setDeleteTarget}
-        onToggleActive={handleToggleActive}
-        togglingId={togglingId}
-      />
+      {jinisQuery.isFetching && records.length === 0 ? (
+        <Skeleton className="h-64 w-full rounded-xl" />
+      ) : (
+        <JinisTable
+          records={records}
+          slNoSort={slNoSort}
+          onSlNoSortToggle={toggleSlNoSort}
+          onCreate={openCreateModal}
+          onEdit={openEditModal}
+          onDelete={setDeleteTarget}
+          onToggleActive={handleToggleActive}
+          togglingId={togglingId}
+          filtered={countActiveFilters(filters) > 0}
+        />
+      )}
 
       <ListPagination
         page={jinisQuery.data?.page ?? page}

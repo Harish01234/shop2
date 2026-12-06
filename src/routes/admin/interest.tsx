@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { AlertCircleIcon } from 'lucide-react'
@@ -8,11 +8,14 @@ import { InterestImportModal } from '#/features/interest/component/interest-impo
 import { InterestModal } from '#/features/interest/component/interest-modal'
 import { InterestTable } from '#/features/interest/component/interest-table'
 import {
+  countActiveFilters,
   filtersFromSearch,
   parseInterestSearch,
   toDeleteAllInterestInput,
   type InterestFilterValues,
 } from '#/features/interest/interest.filters'
+import { clampedListPage } from '#/lib/pagination'
+import { loadListQuery } from '#/lib/query-options'
 import {
   useDeleteAllInterest,
   useDeleteInterest,
@@ -40,6 +43,8 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { ListPagination } from '@/components/list-pagination'
+import { ListSummary, useListSummaryLoading } from '@/components/list-summary'
+import { formatJinisCredit } from '#/features/jinis/jinis.utils'
 import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/admin/interest')({
@@ -48,7 +53,8 @@ export const Route = createFileRoute('/admin/interest')({
   loaderDeps: ({ search }) => search,
   loader: ({ context, deps }) => {
     const filters = filtersFromSearch(deps)
-    return context.queryClient.ensureQueryData(
+    return loadListQuery(
+      context.queryClient,
       interestListQueryOptions(deps.source, filters, deps.page),
     )
   },
@@ -126,6 +132,11 @@ function AdminInterestPage() {
 
   const records = interestQuery.data?.records ?? []
   const totalMatching = interestQuery.data?.total ?? 0
+  const summaryLoading = useListSummaryLoading(
+    JSON.stringify({ source: currentSource, filters }),
+    interestQuery.isFetching,
+    Boolean(interestQuery.data),
+  )
 
   const handleFiltersChange = useCallback(
     (nextFilters: InterestFilterValues) => {
@@ -140,6 +151,17 @@ function AdminInterestPage() {
     },
     [currentSource, navigate],
   )
+
+  useEffect(() => {
+    const data = interestQuery.data
+    if (!data || interestQuery.isPlaceholderData) return
+    const nextPage = clampedListPage(page, data.total, data.pageSize)
+    if (nextPage === page) return
+    void navigate({
+      replace: true,
+      search: (prev) => ({ ...prev, page: nextPage }),
+    })
+  }, [interestQuery.data, interestQuery.isPlaceholderData, navigate, page])
 
   function openCreateModal() {
     setEditingRecord(undefined)
@@ -171,6 +193,10 @@ function AdminInterestPage() {
     } catch {
       // Error toast is handled by the mutation.
     }
+  }
+
+  if (!interestQuery.data && interestQuery.isPending) {
+    return <InterestListPending />
   }
 
   return (
@@ -257,10 +283,24 @@ function AdminInterestPage() {
       <AdvanceSearchFilter
         filters={filters}
         onChange={handleFiltersChange}
-        totalCount={interestQuery.data?.total ?? 0}
+        totalCount={totalMatching}
+        pending={interestQuery.isFetching}
       />
 
-      {interestQuery.isError && records.length === 0 ? (
+      {interestQuery.data ? (
+        <ListSummary
+          loading={summaryLoading}
+          items={[
+            { label: 'Matching records', value: String(interestQuery.data.total) },
+            {
+              label: 'Total interest',
+              value: formatJinisCredit(interestQuery.data.summary?.amount ?? 0),
+            },
+          ]}
+        />
+      ) : null}
+
+      {interestQuery.isError ? (
         <Alert variant="destructive">
           <AlertCircleIcon />
           <AlertTitle>Could not load Interest</AlertTitle>
@@ -268,12 +308,17 @@ function AdminInterestPage() {
         </Alert>
       ) : null}
 
-      <InterestTable
-        records={records}
-        onCreate={openCreateModal}
-        onEdit={openEditModal}
-        onDelete={setDeleteTarget}
-      />
+      {interestQuery.isFetching && records.length === 0 ? (
+        <Skeleton className="h-64 w-full rounded-xl" />
+      ) : (
+        <InterestTable
+          records={records}
+          onCreate={openCreateModal}
+          onEdit={openEditModal}
+          onDelete={setDeleteTarget}
+          filtered={countActiveFilters(filters) > 0}
+        />
+      )}
 
       <ListPagination
         page={interestQuery.data?.page ?? page}

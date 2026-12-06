@@ -1,5 +1,6 @@
 import { formatCalendarDate } from '#/lib/calendar-date'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useDebouncedFilterDraft } from '#/lib/use-debounced-filter-draft'
+import { useState, type ReactNode } from 'react'
 import { ChevronDownIcon, FilterIcon, XIcon } from 'lucide-react'
 
 import {
@@ -23,6 +24,7 @@ import {
 } from '@/components/ui/collapsible'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { Spinner } from '@/components/ui/spinner'
 import {
   Tooltip,
   TooltipContent,
@@ -34,7 +36,7 @@ type AdvanceSearchFilterProps = {
   filters: JinisCharaFilterValues
   onChange: (filters: JinisCharaFilterValues) => void
   totalCount: number
-  activeCount: number
+  pending?: boolean
 }
 
 function formatFilterDate(value?: string) {
@@ -80,31 +82,17 @@ export function AdvanceSearchFilter({
   filters,
   onChange,
   totalCount,
-  activeCount,
+  pending = false,
 }: AdvanceSearchFilterProps) {
   const [open, setOpen] = useState(false)
-  const [draft, setDraft] = useState<JinisCharaFilterValues>(filters)
+  const { draft, setDraft, commit } = useDebouncedFilterDraft(filters, onChange)
   const filterCount = countActiveFilters(filters)
+  const draftCount = countActiveFilters(draft)
   const chips = jinisCharaFilterChips(filters)
   const rangeLabel = rangeTip(filters)
   const countTip = rangeLabel
-    ? `${activeCount} active of ${totalCount} JinisChara ${rangeLabel}`
-    : `${activeCount} active of ${totalCount} JinisChara`
-
-  useEffect(() => {
-    setDraft(filters)
-  }, [filters])
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const next = compactFilters(draft)
-      if (JSON.stringify(next) !== JSON.stringify(compactFilters(filters))) {
-        onChange(next)
-      }
-    }, 400)
-
-    return () => window.clearTimeout(timer)
-  }, [draft, filters, onChange])
+    ? `${totalCount} matching ${rangeLabel}`
+    : `${totalCount} matching`
 
   function updateDraft<Key extends keyof JinisCharaFilterValues>(
     key: Key,
@@ -133,17 +121,11 @@ export function AdvanceSearchFilter({
             />
           </Button>
           <FilterCountTip text={countTip}>
-            <Badge variant="outline">{activeCount} active</Badge>
+            <Badge variant="outline">{totalCount} matching</Badge>
           </FilterCountTip>
-          {filterCount > 0 ? (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                setDraft({})
-                onChange({})
-              }}
-            >
+          {pending ? <Spinner /> : null}
+          {filterCount > 0 || draftCount > 0 ? (
+            <Button type="button" variant="ghost" onClick={() => commit({})}>
               Clear filters
             </Button>
           ) : null}
@@ -159,11 +141,7 @@ export function AdvanceSearchFilter({
                     type="button"
                     className="rounded-full outline-none hover:text-foreground"
                     aria-label={`Remove ${chip.label}`}
-                    onClick={() => {
-                      const next = removeFilter(filters, chip.key)
-                      setDraft(next)
-                      onChange(next)
-                    }}
+                    onClick={() => commit(removeFilter(filters, chip.key))}
                   >
                     <XIcon />
                   </button>

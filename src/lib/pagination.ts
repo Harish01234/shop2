@@ -58,3 +58,8 @@ export function paginationArgs(
 export function pageCount(total: number, pageSize: number) {
   return Math.max(1, Math.ceil(total / pageSize))
 }
+
+export function clampedListPage(page: number, total: number, pageSize: number) {
+  const pages = pageCount(total, pageSize)
+  return page > pages ? pages : page
+}

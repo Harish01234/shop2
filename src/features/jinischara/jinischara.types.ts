@@ -43,7 +43,12 @@ export type JinisCharaRecord = {
   updatedAt?: Date | string
 }
 
+export type JinisCharaListSummary = {
+  credit: number
+}
+
 export type JinisCharaListResult = PaginatedList<JinisCharaRecord> & {
   allCount: number
   activeCount: number
+  summary: JinisCharaListSummary
 }

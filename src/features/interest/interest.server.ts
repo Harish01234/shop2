@@ -118,7 +118,7 @@ export async function listInterestRecords(data: ListInterestInput) {
   const where = buildInterestWhereInput(data)
   const { page, pageSize, skip, take } = paginationArgs(data.page, data.pageSize)
 
-  const [records, total] = await Promise.all([
+  const [records, total, sums] = await Promise.all([
     prisma.interest.findMany({
       where,
       select: {
@@ -131,14 +131,24 @@ export async function listInterestRecords(data: ListInterestInput) {
         personName: true,
         ...relatedSelect,
       },
-      orderBy: { date: 'desc' },
+      orderBy: [{ date: 'desc' }, { id: 'asc' }],
       skip,
       take,
     }),
     prisma.interest.count({ where }),
+    prisma.interest.aggregate({
+      where,
+      _sum: { amount: true },
+    }),
   ])
 
-  return { records, total, page, pageSize }
+  return {
+    records,
+    total,
+    summary: { amount: sums._sum.amount ?? 0 },
+    page,
+    pageSize,
+  }
 }
 
 function buildInterestWhereInput(
@@ -199,9 +209,7 @@ function buildInterestWhereInput(
         lte: dayEnd(data.date),
       },
     })
-  }
-
-  if (data.from || data.to) {
+  } else if (data.from || data.to) {
     filters.push({
       date: {
         ...(data.from ? { gte: dayStart(data.from) } : {}),
