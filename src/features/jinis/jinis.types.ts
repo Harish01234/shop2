@@ -2,11 +2,9 @@ import type { z } from 'zod'
 
 import type { PaginatedList } from '#/lib/pagination'
 
-import {
+import type {
   createJinisSchema,
   jinisIdSchema,
-  jinisItemSchema,
-  jinisItemTypeSchema,
   jinisTypeSchema,
   jinisViewSchema,
   listJinisSchema,
@@ -17,8 +15,6 @@ import {
 } from './jinis.schema'
 
 export type JinisType = z.infer<typeof jinisTypeSchema>
-export type JinisItemType = z.infer<typeof jinisItemTypeSchema>
-export type JinisItemInput = z.infer<typeof jinisItemSchema>
 export type CreateJinisInput = z.infer<typeof createJinisSchema>
 export type UpdateJinisInput = z.infer<typeof updateJinisSchema>
 export type JinisIdInput = z.infer<typeof jinisIdSchema>
@@ -28,9 +24,9 @@ export type JinisView = z.infer<typeof jinisViewSchema>
 export type JinisSlNoSort = z.infer<typeof jinisSlNoSortSchema>
 export type SettleJinisInput = z.infer<typeof settleJinisSchema>
 
-export type JinisItemRecord = JinisItemInput & {
-  id: string
-  jinisId: string
+export type ActiveJinisWeights = {
+  goldWeight: string
+  silverWeight: string
 }
 
 export type JinisLinkOption = {
@@ -52,16 +48,18 @@ export type JinisRecord = {
   fatherName: string
   phoneNo: string
   credit: number
+  address: string | null
   type: JinisType
-  goldWeight: number
-  silverWeight: number
+  goldWeight: string | null
+  silverWeight: string | null
+  goldDetails: string | null
+  silverDetails: string | null
   date: Date | string
   active: boolean
   settledAt: Date | string | null
   createdById?: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  items?: JinisItemRecord[]
 }
 
 export type JinisListResult = PaginatedList<JinisRecord> & {

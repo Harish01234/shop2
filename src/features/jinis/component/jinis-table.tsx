@@ -2,6 +2,7 @@ import { formatCalendarDate } from '#/lib/calendar-date'
 import { ArrowDownIcon, ArrowUpIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 
 import type { JinisRecord, JinisSlNoSort } from '#/features/jinis/jinis.types'
+import { formatJinisWeight } from '#/features/jinis/jinis.utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -106,6 +107,7 @@ export function JinisTable({
                   <span className="text-xs text-muted-foreground">
                     {record.phoneNo}
                   </span>
+                  <JinisMetalLine record={record} />
                 </div>
               </TableCell>
               <TableCell>
@@ -155,5 +157,23 @@ export function JinisTable({
         </TableBody>
       </Table>
     </div>
+  )
+}
+
+function JinisMetalLine({ record }: { record: JinisRecord }) {
+  const gold = formatJinisWeight(record.goldWeight)
+  const silver = formatJinisWeight(record.silverWeight)
+  const parts = [
+    gold ? `Gold ${gold}` : null,
+    silver ? `Silver ${silver}` : null,
+    record.address,
+  ].filter(Boolean)
+
+  if (parts.length === 0) return null
+
+  return (
+    <span className="line-clamp-2 text-xs text-muted-foreground">
+      {parts.join(' · ')}
+    </span>
   )
 }

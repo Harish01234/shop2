@@ -3,6 +3,7 @@ import { keepPreviousData, queryOptions, type QueryClient } from '@tanstack/reac
 import { listQueryDefaults, detailQueryDefaults } from '#/lib/query-options'
 import {
   getActiveJinisTotal,
+  getActiveJinisWeights,
   getJinis,
   listJinis,
   listJinisCalculatorOptions,
@@ -16,6 +17,7 @@ import type {
   JinisCalculatorLookupOption,
   JinisLinkOption,
   JinisListResult,
+  ActiveJinisWeights,
   JinisRecord,
   JinisSlNoSort,
   JinisView,
@@ -31,6 +33,7 @@ export const jinisKeys = {
     [...jinisKeys.all, 'calculatorLookup', query] as const,
   record: (id: string) => [...jinisKeys.all, 'record', id] as const,
   activeTotal: () => [...jinisKeys.all, 'activeTotal'] as const,
+  activeWeights: () => [...jinisKeys.all, 'activeWeights'] as const,
 }
 
 export function jinisListQueryOptions(
@@ -90,6 +93,13 @@ export function activeJinisTotalQueryOptions() {
   })
 }
 
+export function activeJinisWeightsQueryOptions() {
+  return queryOptions({
+    queryKey: jinisKeys.activeWeights(),
+    queryFn: () => getActiveJinisWeights() as Promise<ActiveJinisWeights>,
+  })
+}
+
 export function refetchJinisLists(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: jinisKeys.lists() }),
@@ -97,5 +107,6 @@ export function refetchJinisLists(queryClient: QueryClient) {
       queryKey: [...jinisKeys.all, 'linkOptions'],
     }),
     queryClient.invalidateQueries({ queryKey: jinisKeys.activeTotal() }),
+    queryClient.invalidateQueries({ queryKey: jinisKeys.activeWeights() }),
   ])
 }

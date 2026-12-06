@@ -321,10 +321,10 @@ export type JinisCharaOrderByWithRelationInput = {
 
 export type JinisCharaWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  slNo?: number
   AND?: Prisma.JinisCharaWhereInput | Prisma.JinisCharaWhereInput[]
   OR?: Prisma.JinisCharaWhereInput[]
   NOT?: Prisma.JinisCharaWhereInput | Prisma.JinisCharaWhereInput[]
-  slNo?: Prisma.IntFilter<"JinisChara"> | number
   name?: Prisma.StringFilter<"JinisChara"> | string
   fatherName?: Prisma.StringFilter<"JinisChara"> | string
   phoneNo?: Prisma.StringFilter<"JinisChara"> | string
@@ -339,7 +339,7 @@ export type JinisCharaWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"JinisChara"> | Date | string
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   interests?: Prisma.InterestListRelationFilter
-}, "id">
+}, "id" | "slNo">
 
 export type JinisCharaOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -385,7 +385,7 @@ export type JinisCharaScalarWhereWithAggregatesInput = {
 
 export type JinisCharaCreateInput = {
   id?: string
-  slNo: number
+  slNo?: number
   name: string
   fatherName: string
   phoneNo: string
@@ -403,7 +403,7 @@ export type JinisCharaCreateInput = {
 
 export type JinisCharaUncheckedCreateInput = {
   id?: string
-  slNo: number
+  slNo?: number
   name: string
   fatherName: string
   phoneNo: string
@@ -421,7 +421,6 @@ export type JinisCharaUncheckedCreateInput = {
 
 export type JinisCharaUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  slNo?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fatherName?: Prisma.StringFieldUpdateOperationsInput | string
   phoneNo?: Prisma.StringFieldUpdateOperationsInput | string
@@ -457,7 +456,7 @@ export type JinisCharaUncheckedUpdateInput = {
 
 export type JinisCharaCreateManyInput = {
   id?: string
-  slNo: number
+  slNo?: number
   name: string
   fatherName: string
   phoneNo: string
@@ -474,7 +473,6 @@ export type JinisCharaCreateManyInput = {
 
 export type JinisCharaUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  slNo?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fatherName?: Prisma.StringFieldUpdateOperationsInput | string
   phoneNo?: Prisma.StringFieldUpdateOperationsInput | string
@@ -625,6 +623,14 @@ export type JinisCharaUncheckedUpdateManyWithoutCreatedByNestedInput = {
   deleteMany?: Prisma.JinisCharaScalarWhereInput | Prisma.JinisCharaScalarWhereInput[]
 }
 
+export type FloatFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type JinisCharaCreateNestedOneWithoutInterestsInput = {
   create?: Prisma.XOR<Prisma.JinisCharaCreateWithoutInterestsInput, Prisma.JinisCharaUncheckedCreateWithoutInterestsInput>
   connectOrCreate?: Prisma.JinisCharaCreateOrConnectWithoutInterestsInput
@@ -643,7 +649,7 @@ export type JinisCharaUpdateOneWithoutInterestsNestedInput = {
 
 export type JinisCharaCreateWithoutCreatedByInput = {
   id?: string
-  slNo: number
+  slNo?: number
   name: string
   fatherName: string
   phoneNo: string
@@ -660,7 +666,7 @@ export type JinisCharaCreateWithoutCreatedByInput = {
 
 export type JinisCharaUncheckedCreateWithoutCreatedByInput = {
   id?: string
-  slNo: number
+  slNo?: number
   name: string
   fatherName: string
   phoneNo: string
@@ -723,7 +729,7 @@ export type JinisCharaScalarWhereInput = {
 
 export type JinisCharaCreateWithoutInterestsInput = {
   id?: string
-  slNo: number
+  slNo?: number
   name: string
   fatherName: string
   phoneNo: string
@@ -740,7 +746,7 @@ export type JinisCharaCreateWithoutInterestsInput = {
 
 export type JinisCharaUncheckedCreateWithoutInterestsInput = {
   id?: string
-  slNo: number
+  slNo?: number
   name: string
   fatherName: string
   phoneNo: string
@@ -773,7 +779,6 @@ export type JinisCharaUpdateToOneWithWhereWithoutInterestsInput = {
 
 export type JinisCharaUpdateWithoutInterestsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  slNo?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fatherName?: Prisma.StringFieldUpdateOperationsInput | string
   phoneNo?: Prisma.StringFieldUpdateOperationsInput | string
@@ -807,7 +812,7 @@ export type JinisCharaUncheckedUpdateWithoutInterestsInput = {
 
 export type JinisCharaCreateManyCreatedByInput = {
   id?: string
-  slNo: number
+  slNo?: number
   name: string
   fatherName: string
   phoneNo: string
@@ -823,7 +828,6 @@ export type JinisCharaCreateManyCreatedByInput = {
 
 export type JinisCharaUpdateWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  slNo?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   fatherName?: Prisma.StringFieldUpdateOperationsInput | string
   phoneNo?: Prisma.StringFieldUpdateOperationsInput | string

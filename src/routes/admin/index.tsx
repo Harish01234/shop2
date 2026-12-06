@@ -5,6 +5,7 @@ import {
   DownloadIcon,
   IndianRupeeIcon,
   MonitorIcon,
+  ScaleIcon,
   UsersIcon,
 } from 'lucide-react'
 
@@ -12,8 +13,11 @@ import { useAdminOverview } from '#/features/admin/admin.hooks'
 import { adminOverviewQueryOptions } from '#/features/admin/admin.queries'
 import { useTotalInterest } from '#/features/interest/interest.hooks'
 import { totalInterestQueryOptions } from '#/features/interest/interest.queries'
-import { useActiveJinisTotal } from '#/features/jinis/jinis.hooks'
-import { activeJinisTotalQueryOptions } from '#/features/jinis/jinis.queries'
+import { useActiveJinisTotal, useActiveJinisWeights } from '#/features/jinis/jinis.hooks'
+import {
+  activeJinisTotalQueryOptions,
+  activeJinisWeightsQueryOptions,
+} from '#/features/jinis/jinis.queries'
 import { formatJinisCredit } from '#/features/jinis/jinis.utils'
 import { useActiveJinisCharaTotal } from '#/features/jinischara/jinischara.hooks'
 import { activeJinisCharaTotalQueryOptions } from '#/features/jinischara/jinischara.queries'
@@ -34,6 +38,7 @@ export const Route = createFileRoute('/admin/')({
     Promise.all([
       context.queryClient.ensureQueryData(adminOverviewQueryOptions()),
       context.queryClient.ensureQueryData(activeJinisTotalQueryOptions()),
+      context.queryClient.ensureQueryData(activeJinisWeightsQueryOptions()),
       context.queryClient.ensureQueryData(activeJinisCharaTotalQueryOptions()),
       context.queryClient.ensureQueryData(totalInterestQueryOptions()),
     ]),
@@ -43,6 +48,7 @@ export const Route = createFileRoute('/admin/')({
 function AdminDashboardPage() {
   const overviewQuery = useAdminOverview()
   const activeTotalQuery = useActiveJinisTotal()
+  const activeWeightsQuery = useActiveJinisWeights()
   const activeCharaTotalQuery = useActiveJinisCharaTotal()
   const totalInterestQuery = useTotalInterest()
   const data = overviewQuery.data
@@ -90,6 +96,20 @@ function AdminDashboardPage() {
           icon={IndianRupeeIcon}
           loading={activeCharaTotalQuery.isPending}
           format="inr"
+        />
+        <StatCard
+          title="Total Gold Weight"
+          value={activeWeightsQuery.data?.goldWeight}
+          icon={ScaleIcon}
+          loading={activeWeightsQuery.isPending}
+          format="grams"
+        />
+        <StatCard
+          title="Total Silver Weight"
+          value={activeWeightsQuery.data?.silverWeight}
+          icon={ScaleIcon}
+          loading={activeWeightsQuery.isPending}
+          format="grams"
         />
         <StatCard
           title="Total Interest Collected"
@@ -188,15 +208,17 @@ function StatCard({
   format = 'integer',
 }: {
   title: string
-  value?: number
+  value?: number | string
   icon: typeof UsersIcon
   loading: boolean
-  format?: 'integer' | 'inr'
+  format?: 'integer' | 'inr' | 'grams'
 }) {
   const display =
-    format === 'inr'
-      ? formatJinisCredit(value ?? 0)
-      : String(value ?? 0)
+    format === 'grams'
+      ? `${typeof value === 'string' ? value : '0.000'} g`
+      : format === 'inr'
+        ? formatJinisCredit(typeof value === 'number' ? value : 0)
+        : String(value ?? 0)
 
   return (
     <Card>

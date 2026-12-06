@@ -97,26 +97,28 @@ enum JinisItemType {
 }
 
 model Jinis {
-  id           String      @id @default(cuid())
+  id           String    @id @default(cuid())
   slNo         Int
   name         String
   fatherName   String
   phoneNo      String
   credit       Int
+  address      String?   @db.Text
   type         JinisType
-  /// Sum of items.wet where type is GOLD
-  goldWeight   Float       @default(0)
-  /// Sum of items.wet where type is SILVER
-  silverWeight Float       @default(0)
-  date         DateTime
-  active       Boolean     @default(true)
-  settledAt    DateTime?
-  createdById  String
-  createdBy    User        @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
-  items        JinisItem[]
-  interests    Interest[]
+  goldWeight   Decimal?  @db.Decimal(10, 3)
+  silverWeight Decimal?  @db.Decimal(10, 3)
+
+  goldDetails   String?   @db.Text
+  silverDetails String?   @db.Text
+  date          DateTime
+  active        Boolean   @default(true)
+  settledAt     DateTime?
+  createdById   String
+  createdBy     User      @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  interests Interest[]
 
   @@index([slNo])
   @@index([name])
@@ -127,21 +129,9 @@ model Jinis {
   @@index([settledAt])
 }
 
-model JinisItem {
-  id      String        @id @default(cuid())
-  name    String
-  wet     Float
-  type    JinisItemType
-  jinisId String
-  jinis   Jinis         @relation(fields: [jinisId], references: [id], onDelete: Cascade)
-
-  @@index([jinisId])
-  @@index([type])
-}
-
 model JinisChara {
   id          String     @id @default(cuid())
-  slNo        Int
+  slNo        Int        @unique @default(autoincrement())
   name        String
   fatherName  String
   phoneNo     String
@@ -157,7 +147,6 @@ model JinisChara {
   updatedAt   DateTime   @updatedAt
   interests   Interest[]
 
-  @@index([slNo])
   @@index([name])
   @@index([phoneNo])
   @@index([date])

@@ -143,8 +143,8 @@ export async function importJinisCsv(
         type: 'UNKNOWN',
         date: canonicalizeCalendarDate(row.date),
         active: true,
-        goldWeight: 0,
-        silverWeight: 0,
+        goldWeight: null,
+        silverWeight: null,
         createdById,
       })),
     })
@@ -193,12 +193,27 @@ export async function importJinisCharaCsv(
     await refreshDailyCalculationsForDates(
       toCreate.map((row) => canonicalizeCalendarDate(row.date)),
     )
+    await syncJinisCharaSerial()
   }
 
   return {
     imported: toCreate.length,
     skipped: input.rows.length - toCreate.length,
   }
+}
+
+async function syncJinisCharaSerial() {
+  const sequence = await prisma.$queryRaw<{ seq: string | null }[]>`
+    SELECT pg_get_serial_sequence('"JinisChara"', 'slNo') AS seq
+  `
+  if (!sequence[0]?.seq) return
+
+  await prisma.$executeRaw`
+    SELECT setval(
+      pg_get_serial_sequence('"JinisChara"', 'slNo'),
+      (SELECT MAX("slNo") FROM "JinisChara")
+    )
+  `
 }
 
 export async function deleteAllJinisCharaRecords() {
@@ -294,7 +309,11 @@ export async function exportAdminData(input: AdminExportInput) {
         active: true,
       },
     })
-    rows = jinis
+    rows = jinis.map((row) => ({
+      ...row,
+      goldWeight: row.goldWeight?.toFixed(3) ?? '',
+      silverWeight: row.silverWeight?.toFixed(3) ?? '',
+    }))
   }
 
   if (input.type === 'sessions') {

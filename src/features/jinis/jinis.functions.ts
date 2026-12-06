@@ -19,6 +19,7 @@ import {
   listJinisRecords,
   settleJinisRecord,
   sumActiveJinisCredit,
+  sumActiveJinisWeights,
   updateJinisRecord,
 } from './jinis.server'
 
@@ -40,6 +41,10 @@ export const listJinisCalculatorOptions = createServerFn({ method: 'GET' })
 export const getActiveJinisTotal = createServerFn({ method: 'GET' })
   .middleware([requireUserMiddleware])
   .handler(async () => sumActiveJinisCredit())
+
+export const getActiveJinisWeights = createServerFn({ method: 'GET' })
+  .middleware([requireUserMiddleware])
+  .handler(async () => sumActiveJinisWeights())
 
 export const getJinis = createServerFn({ method: 'GET' })
   .middleware([requireUserMiddleware])

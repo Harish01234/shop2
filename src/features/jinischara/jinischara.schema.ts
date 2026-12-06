@@ -13,10 +13,6 @@ import {
 import { DEFAULT_JINISCHARA_PERCENTAGE } from './jinischara.utils'
 
 export const createJinisCharaSchema = z.object({
-  slNo: requiredPositiveInt(
-    'Enter serial no',
-    'Serial no must be a whole number greater than 0',
-  ),
   name: requiredText('Enter a name'),
   fatherName: requiredText('Enter father name'),
   phoneNo: requiredText('Enter phone number'),
@@ -46,10 +42,6 @@ export const createJinisCharaSchema = z.object({
 
 export const updateJinisCharaSchema = z.object({
   id: z.string().min(1),
-  slNo: requiredPositiveInt(
-    'Enter serial no',
-    'Serial no must be a whole number greater than 0',
-  ).optional(),
   name: requiredText('Enter a name').optional(),
   fatherName: requiredText('Enter father name').optional(),
   phoneNo: requiredText('Enter phone number').optional(),

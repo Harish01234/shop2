@@ -1,4 +1,4 @@
-import type { JinisItemInput, JinisType } from './jinis.types'
+import type { JinisType } from './jinis.types'
 import { toDateInput } from '#/lib/calendar-date'
 
 export const JINIS_CREATE_DRAFT = {
@@ -7,36 +7,28 @@ export const JINIS_CREATE_DRAFT = {
   phoneNo: 'NA',
   credit: 0,
   type: 'GOLD' as JinisType,
+  address: '',
+  goldDetails: '',
+  silverDetails: '',
+  goldWeight: '',
+  silverWeight: '',
 } as const
-
-export function createJinisDraftItem(): JinisItemInput {
-  return {
-    name: 'NA',
-    wet: 0,
-    type: 'GOLD',
-  }
-}
 
 export function createJinisFormDefaults() {
   return {
     ...JINIS_CREATE_DRAFT,
     date: toDateInput(new Date()),
     active: true,
-    items: [createJinisDraftItem()],
   }
 }
 
-export function sumJinisWeights(
-  items: Array<{ type: JinisItemInput['type']; wet?: unknown }>,
-) {
-  return {
-    goldWeight: items
-      .filter((item) => item.type === 'GOLD')
-      .reduce((total, item) => total + (Number(item.wet) || 0), 0),
-    silverWeight: items
-      .filter((item) => item.type === 'SILVER')
-      .reduce((total, item) => total + (Number(item.wet) || 0), 0),
-  }
+/** Show a stored gram string with 3 decimal places, without converting through a JS number. */
+export function formatJinisWeight(value: string | null | undefined) {
+  if (value == null || value.trim() === '') return null
+  const match = /^(\d+)(?:\.(\d{1,3}))?$/.exec(value.trim())
+  if (!match) return null
+  const fraction = (match[2] ?? '').padEnd(3, '0')
+  return `${match[1]}.${fraction} g`
 }
 
 export function formatJinisCredit(value: number) {

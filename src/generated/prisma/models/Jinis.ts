@@ -29,15 +29,15 @@ export type AggregateJinis = {
 export type JinisAvgAggregateOutputType = {
   slNo: number | null
   credit: number | null
-  goldWeight: number | null
-  silverWeight: number | null
+  goldWeight: runtime.Decimal | null
+  silverWeight: runtime.Decimal | null
 }
 
 export type JinisSumAggregateOutputType = {
   slNo: number | null
   credit: number | null
-  goldWeight: number | null
-  silverWeight: number | null
+  goldWeight: runtime.Decimal | null
+  silverWeight: runtime.Decimal | null
 }
 
 export type JinisMinAggregateOutputType = {
@@ -47,9 +47,12 @@ export type JinisMinAggregateOutputType = {
   fatherName: string | null
   phoneNo: string | null
   credit: number | null
+  address: string | null
   type: $Enums.JinisType | null
-  goldWeight: number | null
-  silverWeight: number | null
+  goldWeight: runtime.Decimal | null
+  silverWeight: runtime.Decimal | null
+  goldDetails: string | null
+  silverDetails: string | null
   date: Date | null
   active: boolean | null
   settledAt: Date | null
@@ -65,9 +68,12 @@ export type JinisMaxAggregateOutputType = {
   fatherName: string | null
   phoneNo: string | null
   credit: number | null
+  address: string | null
   type: $Enums.JinisType | null
-  goldWeight: number | null
-  silverWeight: number | null
+  goldWeight: runtime.Decimal | null
+  silverWeight: runtime.Decimal | null
+  goldDetails: string | null
+  silverDetails: string | null
   date: Date | null
   active: boolean | null
   settledAt: Date | null
@@ -83,9 +89,12 @@ export type JinisCountAggregateOutputType = {
   fatherName: number
   phoneNo: number
   credit: number
+  address: number
   type: number
   goldWeight: number
   silverWeight: number
+  goldDetails: number
+  silverDetails: number
   date: number
   active: number
   settledAt: number
@@ -117,9 +126,12 @@ export type JinisMinAggregateInputType = {
   fatherName?: true
   phoneNo?: true
   credit?: true
+  address?: true
   type?: true
   goldWeight?: true
   silverWeight?: true
+  goldDetails?: true
+  silverDetails?: true
   date?: true
   active?: true
   settledAt?: true
@@ -135,9 +147,12 @@ export type JinisMaxAggregateInputType = {
   fatherName?: true
   phoneNo?: true
   credit?: true
+  address?: true
   type?: true
   goldWeight?: true
   silverWeight?: true
+  goldDetails?: true
+  silverDetails?: true
   date?: true
   active?: true
   settledAt?: true
@@ -153,9 +168,12 @@ export type JinisCountAggregateInputType = {
   fatherName?: true
   phoneNo?: true
   credit?: true
+  address?: true
   type?: true
   goldWeight?: true
   silverWeight?: true
+  goldDetails?: true
+  silverDetails?: true
   date?: true
   active?: true
   settledAt?: true
@@ -258,9 +276,12 @@ export type JinisGroupByOutputType = {
   fatherName: string
   phoneNo: string
   credit: number
+  address: string | null
   type: $Enums.JinisType
-  goldWeight: number
-  silverWeight: number
+  goldWeight: runtime.Decimal | null
+  silverWeight: runtime.Decimal | null
+  goldDetails: string | null
+  silverDetails: string | null
   date: Date
   active: boolean
   settledAt: Date | null
@@ -299,9 +320,12 @@ export type JinisWhereInput = {
   fatherName?: Prisma.StringFilter<"Jinis"> | string
   phoneNo?: Prisma.StringFilter<"Jinis"> | string
   credit?: Prisma.IntFilter<"Jinis"> | number
+  address?: Prisma.StringNullableFilter<"Jinis"> | string | null
   type?: Prisma.EnumJinisTypeFilter<"Jinis"> | $Enums.JinisType
-  goldWeight?: Prisma.FloatFilter<"Jinis"> | number
-  silverWeight?: Prisma.FloatFilter<"Jinis"> | number
+  goldWeight?: Prisma.DecimalNullableFilter<"Jinis"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: Prisma.DecimalNullableFilter<"Jinis"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: Prisma.StringNullableFilter<"Jinis"> | string | null
+  silverDetails?: Prisma.StringNullableFilter<"Jinis"> | string | null
   date?: Prisma.DateTimeFilter<"Jinis"> | Date | string
   active?: Prisma.BoolFilter<"Jinis"> | boolean
   settledAt?: Prisma.DateTimeNullableFilter<"Jinis"> | Date | string | null
@@ -309,7 +333,6 @@ export type JinisWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Jinis"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Jinis"> | Date | string
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  items?: Prisma.JinisItemListRelationFilter
   interests?: Prisma.InterestListRelationFilter
 }
 
@@ -320,9 +343,12 @@ export type JinisOrderByWithRelationInput = {
   fatherName?: Prisma.SortOrder
   phoneNo?: Prisma.SortOrder
   credit?: Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
-  goldWeight?: Prisma.SortOrder
-  silverWeight?: Prisma.SortOrder
+  goldWeight?: Prisma.SortOrderInput | Prisma.SortOrder
+  silverWeight?: Prisma.SortOrderInput | Prisma.SortOrder
+  goldDetails?: Prisma.SortOrderInput | Prisma.SortOrder
+  silverDetails?: Prisma.SortOrderInput | Prisma.SortOrder
   date?: Prisma.SortOrder
   active?: Prisma.SortOrder
   settledAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -330,7 +356,6 @@ export type JinisOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   createdBy?: Prisma.UserOrderByWithRelationInput
-  items?: Prisma.JinisItemOrderByRelationAggregateInput
   interests?: Prisma.InterestOrderByRelationAggregateInput
 }
 
@@ -344,9 +369,12 @@ export type JinisWhereUniqueInput = Prisma.AtLeast<{
   fatherName?: Prisma.StringFilter<"Jinis"> | string
   phoneNo?: Prisma.StringFilter<"Jinis"> | string
   credit?: Prisma.IntFilter<"Jinis"> | number
+  address?: Prisma.StringNullableFilter<"Jinis"> | string | null
   type?: Prisma.EnumJinisTypeFilter<"Jinis"> | $Enums.JinisType
-  goldWeight?: Prisma.FloatFilter<"Jinis"> | number
-  silverWeight?: Prisma.FloatFilter<"Jinis"> | number
+  goldWeight?: Prisma.DecimalNullableFilter<"Jinis"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: Prisma.DecimalNullableFilter<"Jinis"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: Prisma.StringNullableFilter<"Jinis"> | string | null
+  silverDetails?: Prisma.StringNullableFilter<"Jinis"> | string | null
   date?: Prisma.DateTimeFilter<"Jinis"> | Date | string
   active?: Prisma.BoolFilter<"Jinis"> | boolean
   settledAt?: Prisma.DateTimeNullableFilter<"Jinis"> | Date | string | null
@@ -354,7 +382,6 @@ export type JinisWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Jinis"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Jinis"> | Date | string
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  items?: Prisma.JinisItemListRelationFilter
   interests?: Prisma.InterestListRelationFilter
 }, "id">
 
@@ -365,9 +392,12 @@ export type JinisOrderByWithAggregationInput = {
   fatherName?: Prisma.SortOrder
   phoneNo?: Prisma.SortOrder
   credit?: Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
-  goldWeight?: Prisma.SortOrder
-  silverWeight?: Prisma.SortOrder
+  goldWeight?: Prisma.SortOrderInput | Prisma.SortOrder
+  silverWeight?: Prisma.SortOrderInput | Prisma.SortOrder
+  goldDetails?: Prisma.SortOrderInput | Prisma.SortOrder
+  silverDetails?: Prisma.SortOrderInput | Prisma.SortOrder
   date?: Prisma.SortOrder
   active?: Prisma.SortOrder
   settledAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -391,9 +421,12 @@ export type JinisScalarWhereWithAggregatesInput = {
   fatherName?: Prisma.StringWithAggregatesFilter<"Jinis"> | string
   phoneNo?: Prisma.StringWithAggregatesFilter<"Jinis"> | string
   credit?: Prisma.IntWithAggregatesFilter<"Jinis"> | number
+  address?: Prisma.StringNullableWithAggregatesFilter<"Jinis"> | string | null
   type?: Prisma.EnumJinisTypeWithAggregatesFilter<"Jinis"> | $Enums.JinisType
-  goldWeight?: Prisma.FloatWithAggregatesFilter<"Jinis"> | number
-  silverWeight?: Prisma.FloatWithAggregatesFilter<"Jinis"> | number
+  goldWeight?: Prisma.DecimalNullableWithAggregatesFilter<"Jinis"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: Prisma.DecimalNullableWithAggregatesFilter<"Jinis"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: Prisma.StringNullableWithAggregatesFilter<"Jinis"> | string | null
+  silverDetails?: Prisma.StringNullableWithAggregatesFilter<"Jinis"> | string | null
   date?: Prisma.DateTimeWithAggregatesFilter<"Jinis"> | Date | string
   active?: Prisma.BoolWithAggregatesFilter<"Jinis"> | boolean
   settledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Jinis"> | Date | string | null
@@ -409,16 +442,18 @@ export type JinisCreateInput = {
   fatherName: string
   phoneNo: string
   credit: number
+  address?: string | null
   type: $Enums.JinisType
-  goldWeight?: number
-  silverWeight?: number
+  goldWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: string | null
+  silverDetails?: string | null
   date: Date | string
   active?: boolean
   settledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutJinisInput
-  items?: Prisma.JinisItemCreateNestedManyWithoutJinisInput
   interests?: Prisma.InterestCreateNestedManyWithoutJinisInput
 }
 
@@ -429,16 +464,18 @@ export type JinisUncheckedCreateInput = {
   fatherName: string
   phoneNo: string
   credit: number
+  address?: string | null
   type: $Enums.JinisType
-  goldWeight?: number
-  silverWeight?: number
+  goldWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: string | null
+  silverDetails?: string | null
   date: Date | string
   active?: boolean
   settledAt?: Date | string | null
   createdById: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  items?: Prisma.JinisItemUncheckedCreateNestedManyWithoutJinisInput
   interests?: Prisma.InterestUncheckedCreateNestedManyWithoutJinisInput
 }
 
@@ -449,16 +486,18 @@ export type JinisUpdateInput = {
   fatherName?: Prisma.StringFieldUpdateOperationsInput | string
   phoneNo?: Prisma.StringFieldUpdateOperationsInput | string
   credit?: Prisma.IntFieldUpdateOperationsInput | number
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumJinisTypeFieldUpdateOperationsInput | $Enums.JinisType
-  goldWeight?: Prisma.FloatFieldUpdateOperationsInput | number
-  silverWeight?: Prisma.FloatFieldUpdateOperationsInput | number
+  goldWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  silverDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutJinisNestedInput
-  items?: Prisma.JinisItemUpdateManyWithoutJinisNestedInput
   interests?: Prisma.InterestUpdateManyWithoutJinisNestedInput
 }
 
@@ -469,16 +508,18 @@ export type JinisUncheckedUpdateInput = {
   fatherName?: Prisma.StringFieldUpdateOperationsInput | string
   phoneNo?: Prisma.StringFieldUpdateOperationsInput | string
   credit?: Prisma.IntFieldUpdateOperationsInput | number
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumJinisTypeFieldUpdateOperationsInput | $Enums.JinisType
-  goldWeight?: Prisma.FloatFieldUpdateOperationsInput | number
-  silverWeight?: Prisma.FloatFieldUpdateOperationsInput | number
+  goldWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  silverDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  items?: Prisma.JinisItemUncheckedUpdateManyWithoutJinisNestedInput
   interests?: Prisma.InterestUncheckedUpdateManyWithoutJinisNestedInput
 }
 
@@ -489,9 +530,12 @@ export type JinisCreateManyInput = {
   fatherName: string
   phoneNo: string
   credit: number
+  address?: string | null
   type: $Enums.JinisType
-  goldWeight?: number
-  silverWeight?: number
+  goldWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: string | null
+  silverDetails?: string | null
   date: Date | string
   active?: boolean
   settledAt?: Date | string | null
@@ -507,9 +551,12 @@ export type JinisUpdateManyMutationInput = {
   fatherName?: Prisma.StringFieldUpdateOperationsInput | string
   phoneNo?: Prisma.StringFieldUpdateOperationsInput | string
   credit?: Prisma.IntFieldUpdateOperationsInput | number
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumJinisTypeFieldUpdateOperationsInput | $Enums.JinisType
-  goldWeight?: Prisma.FloatFieldUpdateOperationsInput | number
-  silverWeight?: Prisma.FloatFieldUpdateOperationsInput | number
+  goldWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  silverDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -524,9 +571,12 @@ export type JinisUncheckedUpdateManyInput = {
   fatherName?: Prisma.StringFieldUpdateOperationsInput | string
   phoneNo?: Prisma.StringFieldUpdateOperationsInput | string
   credit?: Prisma.IntFieldUpdateOperationsInput | number
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumJinisTypeFieldUpdateOperationsInput | $Enums.JinisType
-  goldWeight?: Prisma.FloatFieldUpdateOperationsInput | number
-  silverWeight?: Prisma.FloatFieldUpdateOperationsInput | number
+  goldWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  silverDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -552,9 +602,12 @@ export type JinisCountOrderByAggregateInput = {
   fatherName?: Prisma.SortOrder
   phoneNo?: Prisma.SortOrder
   credit?: Prisma.SortOrder
+  address?: Prisma.SortOrder
   type?: Prisma.SortOrder
   goldWeight?: Prisma.SortOrder
   silverWeight?: Prisma.SortOrder
+  goldDetails?: Prisma.SortOrder
+  silverDetails?: Prisma.SortOrder
   date?: Prisma.SortOrder
   active?: Prisma.SortOrder
   settledAt?: Prisma.SortOrder
@@ -577,9 +630,12 @@ export type JinisMaxOrderByAggregateInput = {
   fatherName?: Prisma.SortOrder
   phoneNo?: Prisma.SortOrder
   credit?: Prisma.SortOrder
+  address?: Prisma.SortOrder
   type?: Prisma.SortOrder
   goldWeight?: Prisma.SortOrder
   silverWeight?: Prisma.SortOrder
+  goldDetails?: Prisma.SortOrder
+  silverDetails?: Prisma.SortOrder
   date?: Prisma.SortOrder
   active?: Prisma.SortOrder
   settledAt?: Prisma.SortOrder
@@ -595,9 +651,12 @@ export type JinisMinOrderByAggregateInput = {
   fatherName?: Prisma.SortOrder
   phoneNo?: Prisma.SortOrder
   credit?: Prisma.SortOrder
+  address?: Prisma.SortOrder
   type?: Prisma.SortOrder
   goldWeight?: Prisma.SortOrder
   silverWeight?: Prisma.SortOrder
+  goldDetails?: Prisma.SortOrder
+  silverDetails?: Prisma.SortOrder
   date?: Prisma.SortOrder
   active?: Prisma.SortOrder
   settledAt?: Prisma.SortOrder
@@ -611,11 +670,6 @@ export type JinisSumOrderByAggregateInput = {
   credit?: Prisma.SortOrder
   goldWeight?: Prisma.SortOrder
   silverWeight?: Prisma.SortOrder
-}
-
-export type JinisScalarRelationFilter = {
-  is?: Prisma.JinisWhereInput
-  isNot?: Prisma.JinisWhereInput
 }
 
 export type JinisNullableScalarRelationFilter = {
@@ -677,26 +731,12 @@ export type EnumJinisTypeFieldUpdateOperationsInput = {
   set?: $Enums.JinisType
 }
 
-export type FloatFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
-export type JinisCreateNestedOneWithoutItemsInput = {
-  create?: Prisma.XOR<Prisma.JinisCreateWithoutItemsInput, Prisma.JinisUncheckedCreateWithoutItemsInput>
-  connectOrCreate?: Prisma.JinisCreateOrConnectWithoutItemsInput
-  connect?: Prisma.JinisWhereUniqueInput
-}
-
-export type JinisUpdateOneRequiredWithoutItemsNestedInput = {
-  create?: Prisma.XOR<Prisma.JinisCreateWithoutItemsInput, Prisma.JinisUncheckedCreateWithoutItemsInput>
-  connectOrCreate?: Prisma.JinisCreateOrConnectWithoutItemsInput
-  upsert?: Prisma.JinisUpsertWithoutItemsInput
-  connect?: Prisma.JinisWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.JinisUpdateToOneWithWhereWithoutItemsInput, Prisma.JinisUpdateWithoutItemsInput>, Prisma.JinisUncheckedUpdateWithoutItemsInput>
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type JinisCreateNestedOneWithoutInterestsInput = {
@@ -722,15 +762,17 @@ export type JinisCreateWithoutCreatedByInput = {
   fatherName: string
   phoneNo: string
   credit: number
+  address?: string | null
   type: $Enums.JinisType
-  goldWeight?: number
-  silverWeight?: number
+  goldWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: string | null
+  silverDetails?: string | null
   date: Date | string
   active?: boolean
   settledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  items?: Prisma.JinisItemCreateNestedManyWithoutJinisInput
   interests?: Prisma.InterestCreateNestedManyWithoutJinisInput
 }
 
@@ -741,15 +783,17 @@ export type JinisUncheckedCreateWithoutCreatedByInput = {
   fatherName: string
   phoneNo: string
   credit: number
+  address?: string | null
   type: $Enums.JinisType
-  goldWeight?: number
-  silverWeight?: number
+  goldWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: string | null
+  silverDetails?: string | null
   date: Date | string
   active?: boolean
   settledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  items?: Prisma.JinisItemUncheckedCreateNestedManyWithoutJinisInput
   interests?: Prisma.InterestUncheckedCreateNestedManyWithoutJinisInput
 }
 
@@ -789,107 +833,18 @@ export type JinisScalarWhereInput = {
   fatherName?: Prisma.StringFilter<"Jinis"> | string
   phoneNo?: Prisma.StringFilter<"Jinis"> | string
   credit?: Prisma.IntFilter<"Jinis"> | number
+  address?: Prisma.StringNullableFilter<"Jinis"> | string | null
   type?: Prisma.EnumJinisTypeFilter<"Jinis"> | $Enums.JinisType
-  goldWeight?: Prisma.FloatFilter<"Jinis"> | number
-  silverWeight?: Prisma.FloatFilter<"Jinis"> | number
+  goldWeight?: Prisma.DecimalNullableFilter<"Jinis"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: Prisma.DecimalNullableFilter<"Jinis"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: Prisma.StringNullableFilter<"Jinis"> | string | null
+  silverDetails?: Prisma.StringNullableFilter<"Jinis"> | string | null
   date?: Prisma.DateTimeFilter<"Jinis"> | Date | string
   active?: Prisma.BoolFilter<"Jinis"> | boolean
   settledAt?: Prisma.DateTimeNullableFilter<"Jinis"> | Date | string | null
   createdById?: Prisma.StringFilter<"Jinis"> | string
   createdAt?: Prisma.DateTimeFilter<"Jinis"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Jinis"> | Date | string
-}
-
-export type JinisCreateWithoutItemsInput = {
-  id?: string
-  slNo: number
-  name: string
-  fatherName: string
-  phoneNo: string
-  credit: number
-  type: $Enums.JinisType
-  goldWeight?: number
-  silverWeight?: number
-  date: Date | string
-  active?: boolean
-  settledAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  createdBy: Prisma.UserCreateNestedOneWithoutJinisInput
-  interests?: Prisma.InterestCreateNestedManyWithoutJinisInput
-}
-
-export type JinisUncheckedCreateWithoutItemsInput = {
-  id?: string
-  slNo: number
-  name: string
-  fatherName: string
-  phoneNo: string
-  credit: number
-  type: $Enums.JinisType
-  goldWeight?: number
-  silverWeight?: number
-  date: Date | string
-  active?: boolean
-  settledAt?: Date | string | null
-  createdById: string
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  interests?: Prisma.InterestUncheckedCreateNestedManyWithoutJinisInput
-}
-
-export type JinisCreateOrConnectWithoutItemsInput = {
-  where: Prisma.JinisWhereUniqueInput
-  create: Prisma.XOR<Prisma.JinisCreateWithoutItemsInput, Prisma.JinisUncheckedCreateWithoutItemsInput>
-}
-
-export type JinisUpsertWithoutItemsInput = {
-  update: Prisma.XOR<Prisma.JinisUpdateWithoutItemsInput, Prisma.JinisUncheckedUpdateWithoutItemsInput>
-  create: Prisma.XOR<Prisma.JinisCreateWithoutItemsInput, Prisma.JinisUncheckedCreateWithoutItemsInput>
-  where?: Prisma.JinisWhereInput
-}
-
-export type JinisUpdateToOneWithWhereWithoutItemsInput = {
-  where?: Prisma.JinisWhereInput
-  data: Prisma.XOR<Prisma.JinisUpdateWithoutItemsInput, Prisma.JinisUncheckedUpdateWithoutItemsInput>
-}
-
-export type JinisUpdateWithoutItemsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  slNo?: Prisma.IntFieldUpdateOperationsInput | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  fatherName?: Prisma.StringFieldUpdateOperationsInput | string
-  phoneNo?: Prisma.StringFieldUpdateOperationsInput | string
-  credit?: Prisma.IntFieldUpdateOperationsInput | number
-  type?: Prisma.EnumJinisTypeFieldUpdateOperationsInput | $Enums.JinisType
-  goldWeight?: Prisma.FloatFieldUpdateOperationsInput | number
-  silverWeight?: Prisma.FloatFieldUpdateOperationsInput | number
-  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  createdBy?: Prisma.UserUpdateOneRequiredWithoutJinisNestedInput
-  interests?: Prisma.InterestUpdateManyWithoutJinisNestedInput
-}
-
-export type JinisUncheckedUpdateWithoutItemsInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  slNo?: Prisma.IntFieldUpdateOperationsInput | number
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  fatherName?: Prisma.StringFieldUpdateOperationsInput | string
-  phoneNo?: Prisma.StringFieldUpdateOperationsInput | string
-  credit?: Prisma.IntFieldUpdateOperationsInput | number
-  type?: Prisma.EnumJinisTypeFieldUpdateOperationsInput | $Enums.JinisType
-  goldWeight?: Prisma.FloatFieldUpdateOperationsInput | number
-  silverWeight?: Prisma.FloatFieldUpdateOperationsInput | number
-  date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdById?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  interests?: Prisma.InterestUncheckedUpdateManyWithoutJinisNestedInput
 }
 
 export type JinisCreateWithoutInterestsInput = {
@@ -899,16 +854,18 @@ export type JinisCreateWithoutInterestsInput = {
   fatherName: string
   phoneNo: string
   credit: number
+  address?: string | null
   type: $Enums.JinisType
-  goldWeight?: number
-  silverWeight?: number
+  goldWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: string | null
+  silverDetails?: string | null
   date: Date | string
   active?: boolean
   settledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutJinisInput
-  items?: Prisma.JinisItemCreateNestedManyWithoutJinisInput
 }
 
 export type JinisUncheckedCreateWithoutInterestsInput = {
@@ -918,16 +875,18 @@ export type JinisUncheckedCreateWithoutInterestsInput = {
   fatherName: string
   phoneNo: string
   credit: number
+  address?: string | null
   type: $Enums.JinisType
-  goldWeight?: number
-  silverWeight?: number
+  goldWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: string | null
+  silverDetails?: string | null
   date: Date | string
   active?: boolean
   settledAt?: Date | string | null
   createdById: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  items?: Prisma.JinisItemUncheckedCreateNestedManyWithoutJinisInput
 }
 
 export type JinisCreateOrConnectWithoutInterestsInput = {
@@ -953,16 +912,18 @@ export type JinisUpdateWithoutInterestsInput = {
   fatherName?: Prisma.StringFieldUpdateOperationsInput | string
   phoneNo?: Prisma.StringFieldUpdateOperationsInput | string
   credit?: Prisma.IntFieldUpdateOperationsInput | number
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumJinisTypeFieldUpdateOperationsInput | $Enums.JinisType
-  goldWeight?: Prisma.FloatFieldUpdateOperationsInput | number
-  silverWeight?: Prisma.FloatFieldUpdateOperationsInput | number
+  goldWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  silverDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutJinisNestedInput
-  items?: Prisma.JinisItemUpdateManyWithoutJinisNestedInput
 }
 
 export type JinisUncheckedUpdateWithoutInterestsInput = {
@@ -972,16 +933,18 @@ export type JinisUncheckedUpdateWithoutInterestsInput = {
   fatherName?: Prisma.StringFieldUpdateOperationsInput | string
   phoneNo?: Prisma.StringFieldUpdateOperationsInput | string
   credit?: Prisma.IntFieldUpdateOperationsInput | number
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumJinisTypeFieldUpdateOperationsInput | $Enums.JinisType
-  goldWeight?: Prisma.FloatFieldUpdateOperationsInput | number
-  silverWeight?: Prisma.FloatFieldUpdateOperationsInput | number
+  goldWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  silverDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdById?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  items?: Prisma.JinisItemUncheckedUpdateManyWithoutJinisNestedInput
 }
 
 export type JinisCreateManyCreatedByInput = {
@@ -991,9 +954,12 @@ export type JinisCreateManyCreatedByInput = {
   fatherName: string
   phoneNo: string
   credit: number
+  address?: string | null
   type: $Enums.JinisType
-  goldWeight?: number
-  silverWeight?: number
+  goldWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: string | null
+  silverDetails?: string | null
   date: Date | string
   active?: boolean
   settledAt?: Date | string | null
@@ -1008,15 +974,17 @@ export type JinisUpdateWithoutCreatedByInput = {
   fatherName?: Prisma.StringFieldUpdateOperationsInput | string
   phoneNo?: Prisma.StringFieldUpdateOperationsInput | string
   credit?: Prisma.IntFieldUpdateOperationsInput | number
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumJinisTypeFieldUpdateOperationsInput | $Enums.JinisType
-  goldWeight?: Prisma.FloatFieldUpdateOperationsInput | number
-  silverWeight?: Prisma.FloatFieldUpdateOperationsInput | number
+  goldWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  silverDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  items?: Prisma.JinisItemUpdateManyWithoutJinisNestedInput
   interests?: Prisma.InterestUpdateManyWithoutJinisNestedInput
 }
 
@@ -1027,15 +995,17 @@ export type JinisUncheckedUpdateWithoutCreatedByInput = {
   fatherName?: Prisma.StringFieldUpdateOperationsInput | string
   phoneNo?: Prisma.StringFieldUpdateOperationsInput | string
   credit?: Prisma.IntFieldUpdateOperationsInput | number
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumJinisTypeFieldUpdateOperationsInput | $Enums.JinisType
-  goldWeight?: Prisma.FloatFieldUpdateOperationsInput | number
-  silverWeight?: Prisma.FloatFieldUpdateOperationsInput | number
+  goldWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  silverDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  items?: Prisma.JinisItemUncheckedUpdateManyWithoutJinisNestedInput
   interests?: Prisma.InterestUncheckedUpdateManyWithoutJinisNestedInput
 }
 
@@ -1046,9 +1016,12 @@ export type JinisUncheckedUpdateManyWithoutCreatedByInput = {
   fatherName?: Prisma.StringFieldUpdateOperationsInput | string
   phoneNo?: Prisma.StringFieldUpdateOperationsInput | string
   credit?: Prisma.IntFieldUpdateOperationsInput | number
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumJinisTypeFieldUpdateOperationsInput | $Enums.JinisType
-  goldWeight?: Prisma.FloatFieldUpdateOperationsInput | number
-  silverWeight?: Prisma.FloatFieldUpdateOperationsInput | number
+  goldWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  silverWeight?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  goldDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  silverDetails?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   settledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1062,12 +1035,10 @@ export type JinisUncheckedUpdateManyWithoutCreatedByInput = {
  */
 
 export type JinisCountOutputType = {
-  items: number
   interests: number
 }
 
 export type JinisCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  items?: boolean | JinisCountOutputTypeCountItemsArgs
   interests?: boolean | JinisCountOutputTypeCountInterestsArgs
 }
 
@@ -1079,13 +1050,6 @@ export type JinisCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extens
    * Select specific fields to fetch from the JinisCountOutputType
    */
   select?: Prisma.JinisCountOutputTypeSelect<ExtArgs> | null
-}
-
-/**
- * JinisCountOutputType without action
- */
-export type JinisCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.JinisItemWhereInput
 }
 
 /**
@@ -1103,9 +1067,12 @@ export type JinisSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   fatherName?: boolean
   phoneNo?: boolean
   credit?: boolean
+  address?: boolean
   type?: boolean
   goldWeight?: boolean
   silverWeight?: boolean
+  goldDetails?: boolean
+  silverDetails?: boolean
   date?: boolean
   active?: boolean
   settledAt?: boolean
@@ -1113,7 +1080,6 @@ export type JinisSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   createdAt?: boolean
   updatedAt?: boolean
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  items?: boolean | Prisma.Jinis$itemsArgs<ExtArgs>
   interests?: boolean | Prisma.Jinis$interestsArgs<ExtArgs>
   _count?: boolean | Prisma.JinisCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["jinis"]>
@@ -1125,9 +1091,12 @@ export type JinisSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   fatherName?: boolean
   phoneNo?: boolean
   credit?: boolean
+  address?: boolean
   type?: boolean
   goldWeight?: boolean
   silverWeight?: boolean
+  goldDetails?: boolean
+  silverDetails?: boolean
   date?: boolean
   active?: boolean
   settledAt?: boolean
@@ -1144,9 +1113,12 @@ export type JinisSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   fatherName?: boolean
   phoneNo?: boolean
   credit?: boolean
+  address?: boolean
   type?: boolean
   goldWeight?: boolean
   silverWeight?: boolean
+  goldDetails?: boolean
+  silverDetails?: boolean
   date?: boolean
   active?: boolean
   settledAt?: boolean
@@ -1163,9 +1135,12 @@ export type JinisSelectScalar = {
   fatherName?: boolean
   phoneNo?: boolean
   credit?: boolean
+  address?: boolean
   type?: boolean
   goldWeight?: boolean
   silverWeight?: boolean
+  goldDetails?: boolean
+  silverDetails?: boolean
   date?: boolean
   active?: boolean
   settledAt?: boolean
@@ -1174,10 +1149,9 @@ export type JinisSelectScalar = {
   updatedAt?: boolean
 }
 
-export type JinisOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slNo" | "name" | "fatherName" | "phoneNo" | "credit" | "type" | "goldWeight" | "silverWeight" | "date" | "active" | "settledAt" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["jinis"]>
+export type JinisOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slNo" | "name" | "fatherName" | "phoneNo" | "credit" | "address" | "type" | "goldWeight" | "silverWeight" | "goldDetails" | "silverDetails" | "date" | "active" | "settledAt" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["jinis"]>
 export type JinisInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  items?: boolean | Prisma.Jinis$itemsArgs<ExtArgs>
   interests?: boolean | Prisma.Jinis$interestsArgs<ExtArgs>
   _count?: boolean | Prisma.JinisCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1192,7 +1166,6 @@ export type $JinisPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "Jinis"
   objects: {
     createdBy: Prisma.$UserPayload<ExtArgs>
-    items: Prisma.$JinisItemPayload<ExtArgs>[]
     interests: Prisma.$InterestPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1202,15 +1175,12 @@ export type $JinisPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     fatherName: string
     phoneNo: string
     credit: number
+    address: string | null
     type: $Enums.JinisType
-    /**
-     * Sum of items.wet where type is GOLD
-     */
-    goldWeight: number
-    /**
-     * Sum of items.wet where type is SILVER
-     */
-    silverWeight: number
+    goldWeight: runtime.Decimal | null
+    silverWeight: runtime.Decimal | null
+    goldDetails: string | null
+    silverDetails: string | null
     date: Date
     active: boolean
     settledAt: Date | null
@@ -1612,7 +1582,6 @@ readonly fields: JinisFieldRefs;
 export interface Prisma__JinisClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  items<T extends Prisma.Jinis$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Jinis$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JinisItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   interests<T extends Prisma.Jinis$interestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Jinis$interestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InterestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1649,9 +1618,12 @@ export interface JinisFieldRefs {
   readonly fatherName: Prisma.FieldRef<"Jinis", 'String'>
   readonly phoneNo: Prisma.FieldRef<"Jinis", 'String'>
   readonly credit: Prisma.FieldRef<"Jinis", 'Int'>
+  readonly address: Prisma.FieldRef<"Jinis", 'String'>
   readonly type: Prisma.FieldRef<"Jinis", 'JinisType'>
-  readonly goldWeight: Prisma.FieldRef<"Jinis", 'Float'>
-  readonly silverWeight: Prisma.FieldRef<"Jinis", 'Float'>
+  readonly goldWeight: Prisma.FieldRef<"Jinis", 'Decimal'>
+  readonly silverWeight: Prisma.FieldRef<"Jinis", 'Decimal'>
+  readonly goldDetails: Prisma.FieldRef<"Jinis", 'String'>
+  readonly silverDetails: Prisma.FieldRef<"Jinis", 'String'>
   readonly date: Prisma.FieldRef<"Jinis", 'DateTime'>
   readonly active: Prisma.FieldRef<"Jinis", 'Boolean'>
   readonly settledAt: Prisma.FieldRef<"Jinis", 'DateTime'>
@@ -2056,30 +2028,6 @@ export type JinisDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Limit how many Jinis to delete.
    */
   limit?: number
-}
-
-/**
- * Jinis.items
- */
-export type Jinis$itemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the JinisItem
-   */
-  select?: Prisma.JinisItemSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the JinisItem
-   */
-  omit?: Prisma.JinisItemOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.JinisItemInclude<ExtArgs> | null
-  where?: Prisma.JinisItemWhereInput
-  orderBy?: Prisma.JinisItemOrderByWithRelationInput | Prisma.JinisItemOrderByWithRelationInput[]
-  cursor?: Prisma.JinisItemWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.JinisItemScalarFieldEnum | Prisma.JinisItemScalarFieldEnum[]
 }
 
 /**

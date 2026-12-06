@@ -402,7 +402,6 @@ export const ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   Jinis: 'Jinis',
-  JinisItem: 'JinisItem',
   JinisChara: 'JinisChara',
   Interest: 'Interest',
   DailyCalculation: 'DailyCalculation',
@@ -423,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "jinis" | "jinisItem" | "jinisChara" | "interest" | "dailyCalculation" | "dailyCalculationPersonMoney" | "mainCalculation"
+    modelProps: "user" | "session" | "account" | "verification" | "jinis" | "jinisChara" | "interest" | "dailyCalculation" | "dailyCalculationPersonMoney" | "mainCalculation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -794,80 +793,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.JinisCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.JinisCountAggregateOutputType> | number
-        }
-      }
-    }
-    JinisItem: {
-      payload: Prisma.$JinisItemPayload<ExtArgs>
-      fields: Prisma.JinisItemFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.JinisItemFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$JinisItemPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.JinisItemFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$JinisItemPayload>
-        }
-        findFirst: {
-          args: Prisma.JinisItemFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$JinisItemPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.JinisItemFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$JinisItemPayload>
-        }
-        findMany: {
-          args: Prisma.JinisItemFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$JinisItemPayload>[]
-        }
-        create: {
-          args: Prisma.JinisItemCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$JinisItemPayload>
-        }
-        createMany: {
-          args: Prisma.JinisItemCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.JinisItemCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$JinisItemPayload>[]
-        }
-        delete: {
-          args: Prisma.JinisItemDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$JinisItemPayload>
-        }
-        update: {
-          args: Prisma.JinisItemUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$JinisItemPayload>
-        }
-        deleteMany: {
-          args: Prisma.JinisItemDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.JinisItemUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.JinisItemUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$JinisItemPayload>[]
-        }
-        upsert: {
-          args: Prisma.JinisItemUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$JinisItemPayload>
-        }
-        aggregate: {
-          args: Prisma.JinisItemAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateJinisItem>
-        }
-        groupBy: {
-          args: Prisma.JinisItemGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.JinisItemGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.JinisItemCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.JinisItemCountAggregateOutputType> | number
         }
       }
     }
@@ -1351,9 +1276,12 @@ export const JinisScalarFieldEnum = {
   fatherName: 'fatherName',
   phoneNo: 'phoneNo',
   credit: 'credit',
+  address: 'address',
   type: 'type',
   goldWeight: 'goldWeight',
   silverWeight: 'silverWeight',
+  goldDetails: 'goldDetails',
+  silverDetails: 'silverDetails',
   date: 'date',
   active: 'active',
   settledAt: 'settledAt',
@@ -1363,17 +1291,6 @@ export const JinisScalarFieldEnum = {
 } as const
 
 export type JinisScalarFieldEnum = (typeof JinisScalarFieldEnum)[keyof typeof JinisScalarFieldEnum]
-
-
-export const JinisItemScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  wet: 'wet',
-  type: 'type',
-  jinisId: 'jinisId'
-} as const
-
-export type JinisItemScalarFieldEnum = (typeof JinisItemScalarFieldEnum)[keyof typeof JinisItemScalarFieldEnum]
 
 
 export const JinisCharaScalarFieldEnum = {
@@ -1572,6 +1489,20 @@ export type ListEnumJinisTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'Decimal'
+ */
+export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
+    
+
+
+/**
+ * Reference to a field of type 'Decimal[]'
+ */
+export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -1582,20 +1513,6 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Float[]'
  */
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
-    
-
-
-/**
- * Reference to a field of type 'JinisItemType'
- */
-export type EnumJinisItemTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JinisItemType'>
-    
-
-
-/**
- * Reference to a field of type 'JinisItemType[]'
- */
-export type ListEnumJinisItemTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'JinisItemType[]'>
     
 
 
@@ -1796,7 +1713,6 @@ export type GlobalOmitConfig = {
   account?: Prisma.AccountOmit
   verification?: Prisma.VerificationOmit
   jinis?: Prisma.JinisOmit
-  jinisItem?: Prisma.JinisItemOmit
   jinisChara?: Prisma.JinisCharaOmit
   interest?: Prisma.InterestOmit
   dailyCalculation?: Prisma.DailyCalculationOmit

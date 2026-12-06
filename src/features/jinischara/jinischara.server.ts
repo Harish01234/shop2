@@ -174,7 +174,6 @@ export async function createJinisCharaRecord(
   const date = canonicalizeCalendarDate(data.date)
   const record = await prisma.jinisChara.create({
     data: {
-      slNo: data.slNo,
       name: data.name,
       fatherName: data.fatherName,
       phoneNo: data.phoneNo,

@@ -56,7 +56,6 @@ export const ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   Jinis: 'Jinis',
-  JinisItem: 'JinisItem',
   JinisChara: 'JinisChara',
   Interest: 'Interest',
   DailyCalculation: 'DailyCalculation',
@@ -151,9 +150,12 @@ export const JinisScalarFieldEnum = {
   fatherName: 'fatherName',
   phoneNo: 'phoneNo',
   credit: 'credit',
+  address: 'address',
   type: 'type',
   goldWeight: 'goldWeight',
   silverWeight: 'silverWeight',
+  goldDetails: 'goldDetails',
+  silverDetails: 'silverDetails',
   date: 'date',
   active: 'active',
   settledAt: 'settledAt',
@@ -163,17 +165,6 @@ export const JinisScalarFieldEnum = {
 } as const
 
 export type JinisScalarFieldEnum = (typeof JinisScalarFieldEnum)[keyof typeof JinisScalarFieldEnum]
-
-
-export const JinisItemScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  wet: 'wet',
-  type: 'type',
-  jinisId: 'jinisId'
-} as const
-
-export type JinisItemScalarFieldEnum = (typeof JinisItemScalarFieldEnum)[keyof typeof JinisItemScalarFieldEnum]
 
 
 export const JinisCharaScalarFieldEnum = {

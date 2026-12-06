@@ -1,21 +1,19 @@
 import { useState } from 'react'
-import { useFieldArray, useForm } from 'react-hook-form'
+import { useForm, type UseFormRegisterReturn } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { z } from 'zod'
 import { AlertCircleIcon } from 'lucide-react'
 
-import { emptyItem, JinisItemFields } from './jinis-item-fields'
 import { useCreateJinis, useUpdateJinis } from '#/features/jinis/jinis.hooks'
 import { createJinisSchema } from '#/features/jinis/jinis.schema'
 import type { JinisRecord } from '#/features/jinis/jinis.types'
-import { getErrorMessage, createJinisFormDefaults, sumJinisWeights } from '#/features/jinis/jinis.utils'
+import { getErrorMessage, createJinisFormDefaults } from '#/features/jinis/jinis.utils'
 import { toDateInput } from '#/lib/calendar-date'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -26,12 +24,17 @@ import {
   NativeSelectOption,
 } from '@/components/ui/native-select'
 import { Spinner } from '@/components/ui/spinner'
+import { Textarea } from '@/components/ui/textarea'
 
 type JinisFormProps = {
   jinis?: JinisRecord
   defaultDate?: Date
   onSuccess: () => void
   onCancel: () => void
+}
+
+function weightDefault(value: string | null | undefined) {
+  return value ?? ''
 }
 
 export function JinisForm({
@@ -64,13 +67,11 @@ export function JinisForm({
           type: jinis.type,
           date: toDateInput(jinis.date) || toDateInput(new Date()),
           active: jinis.active,
-          items: jinis.items?.length
-            ? jinis.items.map((item) => ({
-                name: item.name,
-                wet: item.wet,
-                type: item.type,
-              }))
-            : [emptyItem()],
+          address: jinis.address ?? '',
+          goldDetails: jinis.goldDetails ?? '',
+          silverDetails: jinis.silverDetails ?? '',
+          goldWeight: weightDefault(jinis.goldWeight),
+          silverWeight: weightDefault(jinis.silverWeight),
         }
       : {
           ...createJinisFormDefaults(),
@@ -79,13 +80,6 @@ export function JinisForm({
             : {}),
         },
   })
-
-  const itemsArray = useFieldArray({
-    control: form.control,
-    name: 'items',
-  })
-  const items = form.watch('items')
-  const weights = sumJinisWeights(items ?? [])
 
   async function onSubmit(values: z.output<typeof createJinisSchema>) {
     setServerError(null)
@@ -205,27 +199,69 @@ export function JinisForm({
               </NativeSelect>
               <FieldError errors={[errors.type]} />
             </Field>
+            <Field className="sm:col-span-2" data-invalid={Boolean(errors.address) || undefined}>
+              <FieldLabel htmlFor="address">Address</FieldLabel>
+              <Textarea
+                id="address"
+                rows={3}
+                aria-invalid={Boolean(errors.address)}
+                {...form.register('address')}
+              />
+              <FieldError errors={[errors.address]} />
+            </Field>
           </FieldGroup>
         </CardContent>
       </Card>
 
       <Card className="shadow-none ring-foreground/10">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Items</CardTitle>
-          <CardDescription>
-            Gold {weights.goldWeight.toFixed(2)} · Silver{' '}
-            {weights.silverWeight.toFixed(2)}
-          </CardDescription>
+          <CardTitle className="text-base">Gold Details</CardTitle>
         </CardHeader>
         <CardContent>
-          <JinisItemFields
-            fields={itemsArray.fields}
-            register={form.register}
-            errors={errors}
-            onAdd={() => itemsArray.append(emptyItem())}
-            onRemove={(index) => itemsArray.remove(index)}
-          />
-          <FieldError errors={[errors.items]} />
+          <FieldGroup className="grid gap-4">
+            <Field data-invalid={Boolean(errors.goldDetails) || undefined}>
+              <FieldLabel htmlFor="goldDetails">Item description</FieldLabel>
+              <Textarea
+                id="goldDetails"
+                rows={3}
+                aria-invalid={Boolean(errors.goldDetails)}
+                {...form.register('goldDetails')}
+              />
+              <FieldError errors={[errors.goldDetails]} />
+            </Field>
+            <WeightField
+              id="goldWeight"
+              label="Total gold weight"
+              error={errors.goldWeight}
+              registration={form.register('goldWeight')}
+            />
+          </FieldGroup>
+        </CardContent>
+      </Card>
+
+      <Card className="shadow-none ring-foreground/10">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Silver Details</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup className="grid gap-4">
+            <Field data-invalid={Boolean(errors.silverDetails) || undefined}>
+              <FieldLabel htmlFor="silverDetails">Item description</FieldLabel>
+              <Textarea
+                id="silverDetails"
+                rows={3}
+                aria-invalid={Boolean(errors.silverDetails)}
+                {...form.register('silverDetails')}
+              />
+              <FieldError errors={[errors.silverDetails]} />
+            </Field>
+            <WeightField
+              id="silverWeight"
+              label="Total silver weight"
+              error={errors.silverWeight}
+              registration={form.register('silverWeight')}
+            />
+          </FieldGroup>
         </CardContent>
       </Card>
 
@@ -252,5 +288,35 @@ export function JinisForm({
         </Button>
       </div>
     </form>
+  )
+}
+
+function WeightField({
+  id,
+  label,
+  error,
+  registration,
+}: {
+  id: string
+  label: string
+  error?: { message?: string }
+  registration: UseFormRegisterReturn
+}) {
+  return (
+    <Field data-invalid={Boolean(error) || undefined}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <div className="flex items-center gap-2">
+        <Input
+          id={id}
+          inputMode="decimal"
+          placeholder="0.000"
+          aria-invalid={Boolean(error)}
+          className="max-w-xs"
+          {...registration}
+        />
+        <span className="text-sm text-muted-foreground">g</span>
+      </div>
+      <FieldError errors={[error]} />
+    </Field>
   )
 }

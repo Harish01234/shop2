@@ -4,7 +4,6 @@ import { listPaginationSchema } from '#/lib/pagination'
 import {
   calendarDateField,
   optionalCalendarDateField,
-  requiredNonNegativeNumber,
   requiredPositiveInt,
   requiredText,
 } from '#/lib/form-schema'
@@ -16,19 +15,30 @@ export const jinisTypeSchema = z.enum([
   'UNKNOWN',
 ])
 
-export const jinisItemTypeSchema = z.enum([
-  'GOLD',
-  'SILVER',
-])
+const optionalDetails = z.preprocess((value) => {
+  if (value === undefined) return undefined
+  if (value === null) return null
+  if (typeof value !== 'string') return value
+  const trimmed = value.trim()
+  return trimmed ? trimmed : null
+}, z.string().nullable().optional())
 
-export const jinisItemSchema = z.object({
-  name: requiredText('Enter an item name'),
-  wet: requiredNonNegativeNumber(
-    'Enter weight',
-    'Weight cannot be negative',
-  ),
-  type: jinisItemTypeSchema,
-})
+/** Grams as a decimal string. Blank becomes null. No Number() conversion. */
+export const optionalWeightSchema = z.preprocess((value) => {
+  if (value === undefined) return undefined
+  if (value === null) return null
+  if (typeof value !== 'string') return value
+  const trimmed = value.trim()
+  return trimmed ? trimmed : null
+}, z.string().regex(/^\d+(\.\d{1,3})?$/, 'Enter a weight with up to 3 decimal places').nullable().optional())
+
+const jinisMetalFields = {
+  address: optionalDetails,
+  goldDetails: optionalDetails,
+  silverDetails: optionalDetails,
+  goldWeight: optionalWeightSchema,
+  silverWeight: optionalWeightSchema,
+}
 
 export const createJinisSchema = z.object({
   slNo: requiredPositiveInt(
@@ -45,9 +55,7 @@ export const createJinisSchema = z.object({
   type: jinisTypeSchema,
   date: calendarDateField,
   active: z.boolean().default(true),
-  items: z
-    .array(jinisItemSchema)
-    .min(1, 'Add at least one item'),
+  ...jinisMetalFields,
 })
 
 export const updateJinisSchema = z.object({
@@ -67,7 +75,11 @@ export const updateJinisSchema = z.object({
   date: optionalCalendarDateField,
   active: z.boolean().optional(),
   settledAt: z.coerce.date().nullable().optional(),
-  items: z.array(jinisItemSchema).min(1, 'Add at least one item').optional(),
+  address: optionalDetails,
+  goldDetails: optionalDetails,
+  silverDetails: optionalDetails,
+  goldWeight: optionalWeightSchema,
+  silverWeight: optionalWeightSchema,
 })
 
 export const jinisIdSchema = z.object({

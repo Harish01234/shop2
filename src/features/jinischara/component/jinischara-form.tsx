@@ -64,7 +64,6 @@ export function JinisCharaForm({
     reValidateMode: 'onChange',
     defaultValues: jinisChara
       ? {
-          slNo: jinisChara.slNo,
           name: jinisChara.name,
           fatherName: jinisChara.fatherName,
           phoneNo: jinisChara.phoneNo,
@@ -113,19 +112,12 @@ export function JinisCharaForm({
         </CardHeader>
         <CardContent>
           <FieldGroup className="grid gap-4 sm:grid-cols-2">
-            <Field data-invalid={Boolean(errors.slNo) || undefined}>
-              <FieldLabel htmlFor="slNo">
-                Serial no <RequiredMark />
-              </FieldLabel>
-              <Input
-                id="slNo"
-                type="number"
-                min="1"
-                aria-invalid={Boolean(errors.slNo)}
-                {...form.register('slNo')}
-              />
-              <FieldError errors={[errors.slNo]} />
-            </Field>
+            {isEdit && jinisChara ? (
+              <Field>
+                <FieldLabel htmlFor="slNo">Serial no</FieldLabel>
+                <Input id="slNo" value={String(jinisChara.slNo)} readOnly disabled />
+              </Field>
+            ) : null}
             <Field data-invalid={Boolean(errors.date) || undefined}>
               <FieldLabel htmlFor="date">
                 Date <RequiredMark />

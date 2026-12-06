@@ -9,6 +9,7 @@ import {
 } from './jinis.functions'
 import {
   activeJinisTotalQueryOptions,
+  activeJinisWeightsQueryOptions,
   jinisCalculatorLookupQueryOptions,
   jinisLinkOptionsQueryOptions,
   jinisListQueryOptions,
@@ -58,6 +59,10 @@ export function useJinisRecord(id: string | undefined, enabled = true) {
 
 export function useActiveJinisTotal() {
   return useQuery(activeJinisTotalQueryOptions())
+}
+
+export function useActiveJinisWeights() {
+  return useQuery(activeJinisWeightsQueryOptions())
 }
 
 export function useCreateJinis() {

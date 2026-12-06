@@ -13,7 +13,6 @@ import {
 } from '#/lib/pagination'
 import { buildLinkOptionsSearchWhere, withActiveLinkOptionsFilter } from '#/lib/link-options-search'
 
-import { sumJinisWeights } from './jinis.utils'
 import type {
   CreateJinisInput,
   JinisIdInput,
@@ -29,13 +28,36 @@ const jinisListSelect = {
   fatherName: true,
   phoneNo: true,
   credit: true,
+  address: true,
   type: true,
   goldWeight: true,
   silverWeight: true,
+  goldDetails: true,
+  silverDetails: true,
   date: true,
   active: true,
   settledAt: true,
 } as const
+
+type DecimalLike = { toFixed(digits: number): string }
+
+function serializeWeight(value: DecimalLike | null | undefined) {
+  if (value == null) return null
+  return value.toFixed(3)
+}
+
+function serializeJinis<
+  T extends {
+    goldWeight: DecimalLike | null
+    silverWeight: DecimalLike | null
+  },
+>(record: T) {
+  return {
+    ...record,
+    goldWeight: serializeWeight(record.goldWeight),
+    silverWeight: serializeWeight(record.silverWeight),
+  }
+}
 
 async function buildJinisWhereFilters(data: ListJinisInput) {
   const filters: JinisWhereInput[] = []
@@ -138,7 +160,14 @@ export async function listJinisRecords(data: ListJinisInput) {
     }),
   ])
 
-  return { records, total, allCount, activeCount, page, pageSize }
+  return {
+    records: records.map(serializeJinis),
+    total,
+    allCount,
+    activeCount,
+    page,
+    pageSize,
+  }
 }
 
 export async function listJinisLinkOptions(query?: string) {
@@ -177,17 +206,17 @@ export async function listJinisCalculatorLookup(query?: string) {
 }
 
 export async function getJinisRecord(data: JinisIdInput) {
-  return prisma.jinis.findUnique({
+  const record = await prisma.jinis.findUnique({
     where: { id: data.id },
-    include: { items: true },
+    select: jinisListSelect,
   })
+  return record ? serializeJinis(record) : null
 }
 
 export async function createJinisRecord(
   data: CreateJinisInput,
   createdById: string,
 ) {
-  const weights = sumJinisWeights(data.items)
   const date = canonicalizeCalendarDate(data.date)
 
   const record = await prisma.jinis.create({
@@ -197,21 +226,21 @@ export async function createJinisRecord(
       fatherName: data.fatherName,
       phoneNo: data.phoneNo,
       credit: data.credit,
+      address: data.address ?? null,
       type: data.type,
       date,
       active: data.active,
-      goldWeight: weights.goldWeight,
-      silverWeight: weights.silverWeight,
+      goldWeight: data.goldWeight ?? null,
+      silverWeight: data.silverWeight ?? null,
+      goldDetails: data.goldDetails ?? null,
+      silverDetails: data.silverDetails ?? null,
       createdById,
-      items: {
-        create: data.items,
-      },
     },
-    include: { items: true },
+    select: jinisListSelect,
   })
 
   await refreshDailyCalculationsForDates([record.date])
-  return record
+  return serializeJinis(record)
 }
 
 export async function updateJinisRecord(data: UpdateJinisInput) {
@@ -223,32 +252,23 @@ export async function updateJinisRecord(data: UpdateJinisInput) {
     return null
   }
 
-  const { id, items, date: dateInput, settledAt: settledAtInput, ...fields } =
-    data
-  const weights = items ? sumJinisWeights(items) : null
+  const { id, date: dateInput, settledAt: settledAtInput, ...fields } = data
   const date = dateInput === undefined
     ? undefined
     : canonicalizeCalendarDate(dateInput)
   const settledAt = canonicalizeOptionalCalendarDate(settledAtInput)
+  const definedFields = Object.fromEntries(
+    Object.entries(fields).filter(([, value]) => value !== undefined),
+  )
 
   const record = await prisma.jinis.update({
     where: { id },
     data: {
-      ...fields,
+      ...definedFields,
       ...(date ? { date } : {}),
       ...(settledAt !== undefined ? { settledAt } : {}),
-      ...(weights && items
-        ? {
-            goldWeight: weights.goldWeight,
-            silverWeight: weights.silverWeight,
-            items: {
-              deleteMany: {},
-              create: items,
-            },
-          }
-        : {}),
     },
-    include: { items: true },
+    select: jinisListSelect,
   })
 
   await refreshDailyCalculationsForDates([
@@ -257,7 +277,7 @@ export async function updateJinisRecord(data: UpdateJinisInput) {
     record.date,
     record.settledAt,
   ])
-  return record
+  return serializeJinis(record)
 }
 
 export async function deleteJinisRecord(data: JinisIdInput) {
@@ -292,7 +312,7 @@ export async function settleJinisRecord(data: SettleJinisInput) {
       active: false,
       settledAt: canonicalizeCalendarDate(data.settledAt ?? new Date()),
     },
-    include: { items: true },
+    select: jinisListSelect,
   })
 
   await refreshDailyCalculationsForDates([
@@ -301,7 +321,7 @@ export async function settleJinisRecord(data: SettleJinisInput) {
     record.date,
     record.settledAt,
   ])
-  return record
+  return serializeJinis(record)
 }
 
 export async function sumActiveJinisCredit() {
@@ -311,4 +331,16 @@ export async function sumActiveJinisCredit() {
   })
 
   return result._sum.credit ?? 0
+}
+
+export async function sumActiveJinisWeights() {
+  const result = await prisma.jinis.aggregate({
+    where: { active: true },
+    _sum: { goldWeight: true, silverWeight: true },
+  })
+
+  return {
+    goldWeight: serializeWeight(result._sum.goldWeight) ?? '0.000',
+    silverWeight: serializeWeight(result._sum.silverWeight) ?? '0.000',
+  }
 }
