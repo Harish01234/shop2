@@ -17,6 +17,9 @@ function row(
     date: '2026-01-01',
     credit: 1000,
     phoneNo: '1',
+    goldWeight: null,
+    silverWeight: null,
+    address: null,
     error: null,
     ...partial,
   }

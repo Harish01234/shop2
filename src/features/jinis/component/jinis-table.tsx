@@ -68,7 +68,7 @@ export function JinisTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/15">
+    <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/15">
       <Table>
         <TableHeader>
           <TableRow>
@@ -96,6 +96,9 @@ export function JinisTable({
             <TableHead>Name</TableHead>
             <TableHead className="w-[100px]">Type</TableHead>
             <TableHead className="text-right">Loan</TableHead>
+            <TableHead>Gold</TableHead>
+            <TableHead>Silver</TableHead>
+            <TableHead>Address</TableHead>
             <TableHead className="w-[112px]">Date</TableHead>
             <TableHead className="w-[96px]">Status</TableHead>
             <TableHead className="sticky right-0 z-10 w-[132px] border-l border-border bg-card text-right">
@@ -113,7 +116,6 @@ export function JinisTable({
                   <span className="text-xs text-muted-foreground">
                     {record.phoneNo}
                   </span>
-                  <JinisMetalLine record={record} />
                 </div>
               </TableCell>
               <TableCell>
@@ -121,6 +123,15 @@ export function JinisTable({
               </TableCell>
               <TableCell className="text-right">
                 {record.credit.toLocaleString('en-IN')}
+              </TableCell>
+              <TableCell className="tabular-nums">
+                {formatJinisWeight(record.goldWeight) ?? '—'}
+              </TableCell>
+              <TableCell className="tabular-nums">
+                {formatJinisWeight(record.silverWeight) ?? '—'}
+              </TableCell>
+              <TableCell className="max-w-48 truncate" title={record.address ?? undefined}>
+                {record.address || '—'}
               </TableCell>
               <TableCell>
                 {formatCalendarDate(record.date)}
@@ -166,20 +177,3 @@ export function JinisTable({
   )
 }
 
-function JinisMetalLine({ record }: { record: JinisRecord }) {
-  const gold = formatJinisWeight(record.goldWeight)
-  const silver = formatJinisWeight(record.silverWeight)
-  const parts = [
-    gold ? `Gold ${gold}` : null,
-    silver ? `Silver ${silver}` : null,
-    record.address,
-  ].filter(Boolean)
-
-  if (parts.length === 0) return null
-
-  return (
-    <span className="line-clamp-2 text-xs text-muted-foreground">
-      {parts.join(' · ')}
-    </span>
-  )
-}

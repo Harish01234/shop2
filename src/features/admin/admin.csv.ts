@@ -21,6 +21,9 @@ export type CsvJinisPreviewRow = {
   date: string
   credit: number | null
   phoneNo: string
+  goldWeight: string | null
+  silverWeight: string | null
+  address: string | null
   error: string | null
 }
 
@@ -38,6 +41,14 @@ export type CsvJinisCharaPreviewRow = {
 }
 
 const unknownDate = '1970-01-01'
+const weightPattern = /^\d+(\.\d{1,3})?$/
+
+function parseWeight(value: string | undefined) {
+  const trimmed = (value ?? '').trim()
+  if (!trimmed) return { weight: null, invalid: false }
+  if (!weightPattern.test(trimmed)) return { weight: null, invalid: true }
+  return { weight: trimmed, invalid: false }
+}
 
 export function parseJinisCsv(text: string, options: CsvParseOptions = {}) {
   const table = parseCsvTable(text)
@@ -67,6 +78,9 @@ export function parseJinisCsv(text: string, options: CsvParseOptions = {}) {
   const dateIndex = headerIndex(headers, ['date'])
   const creditIndex = headerIndex(headers, ['credit'])
   const phoneIndex = headerIndex(headers, ['phone no', 'phone', 'phoneno', 'mobile'])
+  const goldIndex = headerIndex(headers, ['gold wet'])
+  const silverIndex = headerIndex(headers, ['silver wet'])
+  const addressIndex = headerIndex(headers, ['address'])
 
   if (slNoIndex < 0 || creditIndex < 0) {
     throw new Error('CSV must include Sl no and credit.')
@@ -81,6 +95,9 @@ export function parseJinisCsv(text: string, options: CsvParseOptions = {}) {
     const dateRaw = dateIndex >= 0 ? (row[dateIndex] ?? '') : ''
     const creditRaw = row[creditIndex] ?? ''
     const phoneNo = (phoneIndex >= 0 ? row[phoneIndex] : '')?.trim() || '-'
+    const gold = parseWeight(goldIndex >= 0 ? row[goldIndex] : '')
+    const silver = parseWeight(silverIndex >= 0 ? row[silverIndex] : '')
+    const addressRaw = (addressIndex >= 0 ? row[addressIndex] : '')?.trim() ?? ''
 
     if (!slNoRaw && !creditRaw) {
       return []
@@ -93,6 +110,8 @@ export function parseJinisCsv(text: string, options: CsvParseOptions = {}) {
 
     if (!Number.isInteger(slNo) || slNo <= 0) errors.push('Serial no is missing')
     if (!credit) errors.push('Credit is invalid')
+    if (gold.invalid) errors.push('Gold weight is invalid')
+    if (silver.invalid) errors.push('Silver weight is invalid')
 
     return [
       {
@@ -103,6 +122,9 @@ export function parseJinisCsv(text: string, options: CsvParseOptions = {}) {
         date: date ? toDateInput(date) : unknownDate,
         credit,
         phoneNo,
+        goldWeight: gold.invalid ? null : gold.weight,
+        silverWeight: silver.invalid ? null : silver.weight,
+        address: addressRaw || null,
         error: errors.length ? errors.join('. ') : null,
       },
     ]

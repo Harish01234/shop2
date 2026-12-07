@@ -143,8 +143,9 @@ export async function importJinisCsv(
         type: 'UNKNOWN',
         date: canonicalizeCalendarDate(row.date),
         active: true,
-        goldWeight: null,
-        silverWeight: null,
+        goldWeight: row.goldWeight ?? null,
+        silverWeight: row.silverWeight ?? null,
+        address: row.address ?? null,
         createdById,
       })),
     })

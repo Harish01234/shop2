@@ -30,6 +30,22 @@ export const adminJinisImportRowSchema = z.object({
   date: z.coerce.date(),
   credit: z.number().int().positive(),
   phoneNo: z.string().trim().min(1).default('-'),
+  goldWeight: z
+    .string()
+    .regex(/^\d+(\.\d{1,3})?$/)
+    .nullable()
+    .optional(),
+  silverWeight: z
+    .string()
+    .regex(/^\d+(\.\d{1,3})?$/)
+    .nullable()
+    .optional(),
+  address: z.preprocess((value) => {
+    if (value == null) return null
+    if (typeof value !== 'string') return value
+    const trimmed = value.trim()
+    return trimmed ? trimmed : null
+  }, z.string().nullable().optional()),
 })
 
 export const adminJinisImportSchema = z.object({

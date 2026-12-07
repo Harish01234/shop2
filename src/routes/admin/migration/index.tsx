@@ -157,6 +157,9 @@ function AdminJinisMigrationPage() {
               date: parseDateInput(row.date),
               credit: row.credit as number,
               phoneNo: row.phoneNo,
+              goldWeight: row.goldWeight,
+              silverWeight: row.silverWeight,
+              address: row.address,
             })),
           },
         })

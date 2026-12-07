@@ -1,4 +1,5 @@
 import { formatCalendarDate } from '#/lib/calendar-date'
+import { formatJinisWeight } from '#/features/jinis/jinis.utils'
 
 import type { CsvJinisPreviewRow } from './admin.csv'
 import { Badge } from '@/components/ui/badge'
@@ -46,6 +47,9 @@ export function AdminJinisPreviewTable({
             <TableHead>Father's Name</TableHead>
             <TableHead>Date</TableHead>
             <TableHead>Credit</TableHead>
+            <TableHead>Gold wet</TableHead>
+            <TableHead>Silver wet</TableHead>
+            <TableHead>Address</TableHead>
             <TableHead>Status</TableHead>
           </TableRow>
         </TableHeader>
@@ -66,6 +70,9 @@ export function AdminJinisPreviewTable({
                   ? record.credit.toLocaleString('en-IN')
                   : '—'}
               </TableCell>
+              <TableCell>{formatJinisWeight(record.goldWeight) ?? '—'}</TableCell>
+              <TableCell>{formatJinisWeight(record.silverWeight) ?? '—'}</TableCell>
+              <TableCell>{record.address || '—'}</TableCell>
               <TableCell>
                 {record.error ? (
                   <Badge variant="destructive">{record.error}</Badge>
