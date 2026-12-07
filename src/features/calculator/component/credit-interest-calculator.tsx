@@ -1,302 +1,389 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { InfoIcon } from "lucide-react";
+import { type FormEvent, useEffect, useState } from "react";
 
 import {
-  COMPOUNDING_MONTH_OPTIONS,
-  INTEREST_RATE_OPTIONS,
-  calculateCreditInterest,
-  defaultInterestRateForCredit,
-  formatCalculatorMoney,
-  formatElapsedDuration,
-  todayDayValue,
-  type CompoundingMonths,
-  type CreditInterestResult,
-  type InterestRateOption,
-} from '#/features/calculator/calculator.utils'
-import { FriendlyDatePicker } from '#/features/calculator/component/friendly-date-picker'
+	COMPOUNDING_MONTH_OPTIONS,
+	type CompoundingMonths,
+	type CreditInterestResult,
+	calculateCreditInterest,
+	defaultInterestRateForCredit,
+	formatCalculatorMoney,
+	formatElapsedDuration,
+	INTEREST_RATE_OPTIONS,
+	type InterestRateOption,
+	todayDayValue,
+} from "#/features/calculator/calculator.utils";
+import { FriendlyDatePicker } from "#/features/calculator/component/friendly-date-picker";
 import {
-  JinisSlNoCombobox,
-  mergeJinisSlNoOption,
-} from '#/features/jinis/component/jinis-sl-no-combobox'
-import { useJinisCalculatorLookup } from '#/features/jinis/jinis.hooks'
-import type { JinisCalculatorLookupOption } from '#/features/jinis/jinis.types'
-import { toDateInput } from '#/lib/calendar-date'
-import { Button } from '@/components/ui/button'
+	JinisSlNoCombobox,
+	mergeJinisSlNoOption,
+} from "#/features/jinis/component/jinis-sl-no-combobox";
+import { useJinisCalculatorLookup } from "#/features/jinis/jinis.hooks";
+import type { JinisCalculatorLookupOption } from "#/features/jinis/jinis.types";
+import { toDateInput } from "#/lib/calendar-date";
+import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 import {
-  NativeSelect,
-  NativeSelectOption,
-} from '@/components/ui/native-select'
+	Field,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+} from "@/components/ui/field";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupInput,
+	InputGroupText,
+} from "@/components/ui/input-group";
+import {
+	NativeSelect,
+	NativeSelectOption,
+} from "@/components/ui/native-select";
 
 const SETTLED_JINIS_MESSAGE =
-  'This Jinis is already settled — interest is not applicable.'
+	"This Jinis is already settled — interest is not applicable.";
+
+function sanitizeCredit(value: string) {
+	const cleaned = value.replace(/,/g, "").replace(/[^\d.]/g, "");
+	const [whole, ...rest] = cleaned.split(".");
+	if (rest.length === 0) return whole ?? "";
+	return `${whole}.${rest.join("")}`;
+}
+
+function formatCreditDisplay(value: string) {
+	const raw = value.replace(/,/g, "").replace(/\.$/, "").trim();
+	if (!/^\d+(\.\d+)?$/.test(raw)) return value;
+	const [whole, fraction] = raw.split(".");
+	const formattedWhole = Number(whole).toLocaleString("en-IN");
+	return fraction !== undefined
+		? `${formattedWhole}.${fraction}`
+		: formattedWhole;
+}
 
 export function CreditInterestCalculator() {
-  const [jinisQuery, setJinisQuery] = useState('')
-  const [debouncedJinisQuery, setDebouncedJinisQuery] = useState('')
-  const [selectedJinisId, setSelectedJinisId] = useState('')
-  const [selectedJinis, setSelectedJinis] =
-    useState<JinisCalculatorLookupOption | null>(null)
-  const [credit, setCredit] = useState('')
-  const [interestRate, setInterestRate] = useState<InterestRateOption>(2)
-  const [compoundingMonths, setCompoundingMonths] =
-    useState<CompoundingMonths>(12)
-  const [startDate, setStartDate] = useState('')
-  const [endDate, setEndDate] = useState(todayDayValue)
-  const [error, setError] = useState<string | null>(null)
-  const [settledMessage, setSettledMessage] = useState<string | null>(null)
-  const [result, setResult] = useState<CreditInterestResult | null>(null)
+	const [jinisQuery, setJinisQuery] = useState("");
+	const [debouncedJinisQuery, setDebouncedJinisQuery] = useState("");
+	const [selectedJinisId, setSelectedJinisId] = useState("");
+	const [selectedJinis, setSelectedJinis] =
+		useState<JinisCalculatorLookupOption | null>(null);
+	const [credit, setCredit] = useState("");
+	const [creditFocused, setCreditFocused] = useState(false);
+	const [interestRate, setInterestRate] = useState<InterestRateOption>(2);
+	const [compoundingMonths, setCompoundingMonths] =
+		useState<CompoundingMonths>(12);
+	const [startDate, setStartDate] = useState("");
+	const [endDate, setEndDate] = useState(todayDayValue);
+	const [error, setError] = useState<string | null>(null);
+	const [settledMessage, setSettledMessage] = useState<string | null>(null);
+	const [result, setResult] = useState<CreditInterestResult | null>(null);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedJinisQuery(jinisQuery)
-    }, 300)
+	useEffect(() => {
+		const timer = window.setTimeout(() => {
+			setDebouncedJinisQuery(jinisQuery);
+		}, 300);
 
-    return () => window.clearTimeout(timer)
-  }, [jinisQuery])
+		return () => window.clearTimeout(timer);
+	}, [jinisQuery]);
 
-  const shouldFetchJinisLookup =
-    debouncedJinisQuery.trim().length > 0 || Boolean(selectedJinisId)
-  const jinisLookupQuery = useJinisCalculatorLookup(
-    shouldFetchJinisLookup,
-    debouncedJinisQuery,
-  )
-  const jinisOptions = mergeJinisSlNoOption(
-    jinisLookupQuery.data ?? [],
-    selectedJinis,
-  )
+	const shouldFetchJinisLookup =
+		debouncedJinisQuery.trim().length > 0 || Boolean(selectedJinisId);
+	const jinisLookupQuery = useJinisCalculatorLookup(
+		shouldFetchJinisLookup,
+		debouncedJinisQuery,
+	);
+	const jinisOptions = mergeJinisSlNoOption(
+		jinisLookupQuery.data ?? [],
+		selectedJinis,
+	);
 
-  function handleInputChange() {
-    setError(null)
-    setSettledMessage(null)
-    setResult(null)
-  }
+	function handleInputChange() {
+		setError(null);
+		setSettledMessage(null);
+		setResult(null);
+	}
 
-  function handleJinisSelect(nextId: string) {
-    setSelectedJinisId(nextId)
-    handleInputChange()
+	function handleJinisSelect(nextId: string) {
+		setSelectedJinisId(nextId);
+		handleInputChange();
 
-    if (!nextId) {
-      setSelectedJinis(null)
-      return
-    }
+		if (!nextId) {
+			setSelectedJinis(null);
+			return;
+		}
 
-    const jinis =
-      jinisLookupQuery.data?.find((item) => item.id === nextId) ??
-      (selectedJinis?.id === nextId ? selectedJinis : null)
+		const jinis =
+			jinisLookupQuery.data?.find((item) => item.id === nextId) ??
+			(selectedJinis?.id === nextId ? selectedJinis : null);
 
-    if (!jinis) return
+		if (!jinis) return;
 
-    setSelectedJinis(jinis)
-    setCredit(String(jinis.credit))
-    setInterestRate(defaultInterestRateForCredit(jinis.credit))
-    setStartDate(toDateInput(jinis.date))
-  }
+		setSelectedJinis(jinis);
+		setCredit(String(jinis.credit));
+		setInterestRate(defaultInterestRateForCredit(jinis.credit));
+		setStartDate(toDateInput(jinis.date));
+	}
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError(null)
-    setSettledMessage(null)
+	function handleSubmit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		setError(null);
+		setSettledMessage(null);
 
-    if (selectedJinis && !selectedJinis.active) {
-      setResult(null)
-      setSettledMessage(SETTLED_JINIS_MESSAGE)
-      return
-    }
+		if (selectedJinis && !selectedJinis.active) {
+			setResult(null);
+			setSettledMessage(SETTLED_JINIS_MESSAGE);
+			return;
+		}
 
-    try {
-      setResult(
-        calculateCreditInterest({
-          credit: Number(credit),
-          monthlyRatePercent: interestRate,
-          compoundingMonths,
-          startDate,
-          endDate,
-        }),
-      )
-    } catch (cause) {
-      setResult(null)
-      setError(
-        cause instanceof Error ? cause.message : 'Could not calculate interest.',
-      )
-    }
-  }
+		try {
+			setResult(
+				calculateCreditInterest({
+					credit: Number(credit),
+					monthlyRatePercent: interestRate,
+					compoundingMonths,
+					startDate,
+					endDate,
+				}),
+			);
+		} catch (cause) {
+			setResult(null);
+			setError(
+				cause instanceof Error
+					? cause.message
+					: "Could not calculate interest.",
+			);
+		}
+	}
 
-  return (
-    <Card
-      size="sm"
-      className="w-full max-w-xl shadow-lg ring-foreground/15"
-    >
-      <CardHeader className="gap-0.5">
-        <CardTitle>Credit Interest Calculator</CardTitle>
-        <CardDescription>
-          Extra days round up to the next full month. Credit under 5,000
-          defaults to 3% monthly; 5,000 or more defaults to 2%.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <Field>
-            <FieldLabel htmlFor="jinisSlNo">Jinis SL No</FieldLabel>
-            <JinisSlNoCombobox
-              id="jinisSlNo"
-              value={selectedJinisId}
-              onValueChange={handleJinisSelect}
-              options={jinisOptions}
-              placeholder={
-                jinisLookupQuery.isLoading ? 'Loading…' : 'Search SL no or name'
-              }
-              searchPlaceholder="Search SL no or name"
-              emptyText={
-                debouncedJinisQuery.trim()
-                  ? 'No Jinis found.'
-                  : 'Type SL no or name to search all Jinis.'
-              }
-              disabled={jinisLookupQuery.isLoading}
-              onQueryChange={setJinisQuery}
-            />
-          </Field>
+	const principal = Number(credit);
+	const totalPayable =
+		result && Number.isFinite(principal)
+			? principal + result.interestEarned
+			: null;
 
-          <FieldGroup className="grid gap-3 sm:grid-cols-2">
-            <Field>
-              <FieldLabel htmlFor="credit">Credit</FieldLabel>
-              <Input
-                id="credit"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="any"
-                required
-                value={credit}
-                onChange={(event) => {
-                  const nextCredit = event.target.value
-                  setCredit(nextCredit)
-                  const amount = Number(nextCredit)
-                  if (nextCredit.trim() !== '' && Number.isFinite(amount)) {
-                    setInterestRate(defaultInterestRateForCredit(amount))
-                  }
-                  handleInputChange()
-                }}
-                className="h-9"
-              />
-            </Field>
+	return (
+		<div className="mx-auto grid w-full items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+			<Card size="sm" className="w-full shadow-none">
+				<CardHeader className="gap-1">
+					<CardTitle>Credit Interest Calculator</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<p className="flex items-start gap-2 text-xs text-muted-foreground">
+						<InfoIcon className="mt-0.5 size-3.5 shrink-0" />
+						<span>
+							Extra days round up to the next full month. Credit under 5,000
+							defaults to 3% monthly; 5,000 or more defaults to 2%.
+						</span>
+					</p>
+					<form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-4">
+						<Field>
+							<FieldLabel htmlFor="jinisSlNo">Jinis SL No</FieldLabel>
+							<JinisSlNoCombobox
+								id="jinisSlNo"
+								value={selectedJinisId}
+								onValueChange={handleJinisSelect}
+								options={jinisOptions}
+								placeholder={
+									jinisLookupQuery.isLoading
+										? "Loading…"
+										: "Search SL no or name"
+								}
+								searchPlaceholder="Search SL no or name"
+								emptyText={
+									debouncedJinisQuery.trim()
+										? "No Jinis found."
+										: "Type SL no or name to search all Jinis."
+								}
+								disabled={jinisLookupQuery.isLoading}
+								onQueryChange={setJinisQuery}
+							/>
+						</Field>
 
-            <Field>
-              <FieldLabel htmlFor="interestRate">Interest %</FieldLabel>
-              <NativeSelect
-                id="interestRate"
-                className="w-full"
-                value={String(interestRate)}
-                onChange={(event) => {
-                  setInterestRate(
-                    Number(event.target.value) as InterestRateOption,
-                  )
-                  handleInputChange()
-                }}
-              >
-                {INTEREST_RATE_OPTIONS.map((rate) => (
-                  <NativeSelectOption key={rate} value={String(rate)}>
-                    {rate}% monthly
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </Field>
-          </FieldGroup>
+						<FieldGroup className="grid gap-3 sm:grid-cols-2">
+							<Field>
+								<FieldLabel htmlFor="credit">Credit</FieldLabel>
+								<InputGroup className="h-9 bg-transparent">
+									<InputGroupAddon>
+										<InputGroupText>₹</InputGroupText>
+									</InputGroupAddon>
+									<InputGroupInput
+										id="credit"
+										type="text"
+										inputMode="decimal"
+										required
+										value={creditFocused ? credit : formatCreditDisplay(credit)}
+										onFocus={() => setCreditFocused(true)}
+										onBlur={() => {
+											setCreditFocused(false);
+											setCredit((current) =>
+												sanitizeCredit(current).replace(/\.$/, ""),
+											);
+										}}
+										onChange={(event) => {
+											const nextCredit = sanitizeCredit(event.target.value);
+											setCredit(nextCredit);
+											const amount = Number(nextCredit);
+											if (nextCredit.trim() !== "" && Number.isFinite(amount)) {
+												setInterestRate(defaultInterestRateForCredit(amount));
+											}
+											handleInputChange();
+										}}
+										className="h-9 tabular-nums"
+									/>
+								</InputGroup>
+							</Field>
 
-          <div className="flex items-center justify-between gap-3">
-            <FieldLabel className="shrink-0">Compounding</FieldLabel>
-            <div className="inline-flex rounded-lg border border-border p-0.5">
-              {COMPOUNDING_MONTH_OPTIONS.map((months) => (
-                <Button
-                  key={months}
-                  type="button"
-                  size="sm"
-                  variant={compoundingMonths === months ? 'default' : 'ghost'}
-                  className="h-7 px-2.5"
-                  aria-pressed={compoundingMonths === months}
-                  onClick={() => {
-                    setCompoundingMonths(months)
-                    handleInputChange()
-                  }}
-                >
-                  {months} months
-                </Button>
-              ))}
-            </div>
-          </div>
+							<Field>
+								<FieldLabel htmlFor="interestRate">Interest %</FieldLabel>
+								<NativeSelect
+									id="interestRate"
+									className="w-full"
+									value={String(interestRate)}
+									onChange={(event) => {
+										setInterestRate(
+											Number(event.target.value) as InterestRateOption,
+										);
+										handleInputChange();
+									}}
+								>
+									{INTEREST_RATE_OPTIONS.map((rate) => (
+										<NativeSelectOption key={rate} value={String(rate)}>
+											{rate}% monthly
+										</NativeSelectOption>
+									))}
+								</NativeSelect>
+							</Field>
+						</FieldGroup>
 
-          <FieldGroup className="grid gap-3 sm:grid-cols-2">
-            <Field>
-              <FieldLabel htmlFor="startDate">Start Date</FieldLabel>
-              <FriendlyDatePicker
-                id="startDate"
-                required
-                value={startDate}
-                onChange={(next) => {
-                  setStartDate(next)
-                  handleInputChange()
-                }}
-              />
-            </Field>
+						<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+							<FieldLabel className="shrink-0">Compounding</FieldLabel>
+							<div className="inline-flex rounded-lg bg-muted p-1">
+								{COMPOUNDING_MONTH_OPTIONS.map((months) => (
+									<Button
+										key={months}
+										type="button"
+										size="sm"
+										variant={compoundingMonths === months ? "outline" : "ghost"}
+										className={
+											compoundingMonths === months
+												? "h-7 bg-background px-2.5 shadow-sm"
+												: "h-7 px-2.5 text-muted-foreground"
+										}
+										aria-pressed={compoundingMonths === months}
+										onClick={() => {
+											setCompoundingMonths(months);
+											handleInputChange();
+										}}
+									>
+										{months} months
+									</Button>
+								))}
+							</div>
+						</div>
 
-            <Field>
-              <FieldLabel htmlFor="endDate">End Date</FieldLabel>
-              <FriendlyDatePicker
-                id="endDate"
-                required
-                value={endDate}
-                onChange={(next) => {
-                  setEndDate(next)
-                  handleInputChange()
-                }}
-              />
-            </Field>
-          </FieldGroup>
+						<FieldGroup className="grid gap-3 sm:grid-cols-2">
+							<Field>
+								<FieldLabel htmlFor="startDate">Start Date</FieldLabel>
+								<FriendlyDatePicker
+									id="startDate"
+									required
+									value={startDate}
+									onChange={(next) => {
+										setStartDate(next);
+										handleInputChange();
+									}}
+								/>
+							</Field>
 
-          {error ? <FieldError>{error}</FieldError> : null}
+							<Field>
+								<FieldLabel htmlFor="endDate">End Date</FieldLabel>
+								<FriendlyDatePicker
+									id="endDate"
+									required
+									value={endDate}
+									onChange={(next) => {
+										setEndDate(next);
+										handleInputChange();
+									}}
+								/>
+							</Field>
+						</FieldGroup>
 
-          <Button type="submit" className="h-9 w-full">
-            Calculate
-          </Button>
-        </form>
+						{error ? (
+							<FieldError className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2">
+								{error}
+							</FieldError>
+						) : null}
 
-        {settledMessage ? (
-          <div className="mt-3 rounded-lg border border-border bg-muted/50 px-3 py-2.5 text-sm text-foreground">
-            {settledMessage}
-          </div>
-        ) : null}
+						<Button type="submit" className="h-9 w-full">
+							Calculate
+						</Button>
+					</form>
+				</CardContent>
+			</Card>
 
-        {result ? (
-          <div className="mt-3 space-y-2.5 border-t border-border pt-3">
-            <div className="rounded-lg bg-primary px-3 py-2.5 text-primary-foreground">
-              <p className="text-xs font-medium text-primary-foreground/80">
-                Interest Earned
-              </p>
-              <p className="mt-0.5 font-heading text-3xl font-medium tracking-tight tabular-nums">
-                {formatCalculatorMoney(result.interestEarned)}
-              </p>
-            </div>
-            <div>
-              <p className="text-pretty text-lg font-medium leading-snug">
-                {formatElapsedDuration(result.elapsed)}
-              </p>
-              <p className="mt-0.5 text-sm text-muted-foreground">
-                Rounded up to {result.roundedUpMonths}{' '}
-                {result.roundedUpMonths === 1 ? 'month' : 'months'}
-                {' · '}
-                {result.days.toLocaleString('en-IN')} days
-              </p>
-            </div>
-          </div>
-        ) : null}
-      </CardContent>
-    </Card>
-  )
+			<Card size="sm" className="w-full shadow-none">
+				<CardHeader className="gap-1">
+					<CardTitle>Results</CardTitle>
+					<CardDescription>
+						Interest and the total amount payable.
+					</CardDescription>
+				</CardHeader>
+				<CardContent>
+					{settledMessage ? (
+						<div className="rounded-lg border border-border bg-muted/60 px-3 py-2.5 text-sm text-foreground">
+							{settledMessage}
+						</div>
+					) : null}
+
+					{result && totalPayable != null ? (
+						<div className="flex flex-col gap-3">
+							<div>
+								<p className="text-pretty text-base font-medium leading-snug">
+									{formatElapsedDuration(result.elapsed)}
+								</p>
+								<p className="mt-0.5 text-sm text-muted-foreground">
+									Rounded up to {result.roundedUpMonths}{" "}
+									{result.roundedUpMonths === 1 ? "month" : "months"}
+									{" · "}
+									{result.days.toLocaleString("en-IN")} days
+								</p>
+							</div>
+							<dl className="flex flex-col gap-2 border-t border-border pt-3 text-sm">
+								<div className="flex items-center justify-between gap-3">
+									<dt className="text-muted-foreground">Principal</dt>
+									<dd className="font-medium tabular-nums">
+										{formatCalculatorMoney(principal)}
+									</dd>
+								</div>
+								<div className="flex items-center justify-between gap-3">
+									<dt className="text-muted-foreground">Interest earned</dt>
+									<dd className="font-medium tabular-nums">
+										{formatCalculatorMoney(result.interestEarned)}
+									</dd>
+								</div>
+							</dl>
+							<div className="rounded-lg border border-primary/20 bg-primary/10 px-3 py-3">
+								<p className="text-xs font-medium text-muted-foreground">
+									Total payable
+								</p>
+								<p className="mt-0.5 font-heading text-3xl font-medium tracking-tight text-primary tabular-nums">
+									{formatCalculatorMoney(totalPayable)}
+								</p>
+							</div>
+						</div>
+					) : settledMessage ? null : (
+						<p className="text-sm text-muted-foreground">
+							Enter the loan details and calculate to see the amount payable.
+						</p>
+					)}
+				</CardContent>
+			</Card>
+		</div>
+	);
 }

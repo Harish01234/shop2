@@ -195,7 +195,7 @@ function AdminJinisMigrationPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Card className="max-w-xl">
+      <Card className="max-w-xl shadow-none">
         <CardHeader>
           <CardTitle>Upload Jinis CSV</CardTitle>
           <CardDescription>
@@ -218,7 +218,7 @@ function AdminJinisMigrationPage() {
         </CardContent>
       </Card>
 
-      <Card className="max-w-xl">
+      <Card className="max-w-xl shadow-none">
         <CardHeader>
           <CardTitle>Delete all Jinis</CardTitle>
           <CardDescription>
@@ -249,7 +249,7 @@ function AdminJinisMigrationPage() {
 
       {rows.length > 0 ? (
         <>
-          <Card className="max-w-xl">
+          <Card className="max-w-xl shadow-none">
             <CardHeader>
               <CardTitle>Import mode</CardTitle>
               <CardDescription>
@@ -346,7 +346,7 @@ function AdminJinisMigrationPage() {
       ) : null}
 
       {progress ? (
-        <Card className="max-w-xl">
+        <Card className="max-w-xl shadow-none">
           <CardHeader>
             <CardTitle>Import progress</CardTitle>
             <CardDescription>

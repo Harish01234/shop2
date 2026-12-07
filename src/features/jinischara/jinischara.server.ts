@@ -1,289 +1,305 @@
-import { prisma } from '#/db'
-import type { JinisCharaWhereInput } from '#/generated/prisma/models/JinisChara'
-import { refreshDailyCalculationsForDates } from '#/features/dailycalculation/dailycalculation.server'
+import { prisma } from "#/db";
+import { refreshDailyCalculationsForDates } from "#/features/dailycalculation/dailycalculation.server";
+import type { JinisCharaWhereInput } from "#/generated/prisma/models/JinisChara";
 import {
-  canonicalizeCalendarDate,
-  canonicalizeOptionalCalendarDate,
-  dayEnd,
-  dayStart,
-} from '#/lib/calendar-date'
+	canonicalizeCalendarDate,
+	canonicalizeOptionalCalendarDate,
+	dayEnd,
+	dayStart,
+} from "#/lib/calendar-date";
 import {
-  LINK_OPTIONS_LIMIT,
-  paginationArgs,
-} from '#/lib/pagination'
-import { buildLinkOptionsSearchWhere, withActiveLinkOptionsFilter } from '#/lib/link-options-search'
+	buildLinkOptionsSearchWhere,
+	withActiveLinkOptionsFilter,
+} from "#/lib/link-options-search";
+import { LINK_OPTIONS_LIMIT, paginationArgs } from "#/lib/pagination";
+import { slNoRangeApplies } from "./jinischara.filters";
 
 import type {
-  CreateJinisCharaInput,
-  JinisCharaIdInput,
-  ListJinisCharaInput,
-  SettleJinisCharaInput,
-  UpdateJinisCharaInput,
-} from './jinischara.types'
-import { DEFAULT_JINISCHARA_PERCENTAGE } from './jinischara.utils'
+	CreateJinisCharaInput,
+	JinisCharaIdInput,
+	ListJinisCharaInput,
+	SettleJinisCharaInput,
+	UpdateJinisCharaInput,
+} from "./jinischara.types";
+import { DEFAULT_JINISCHARA_PERCENTAGE } from "./jinischara.utils";
 
 const jinisCharaListSelect = {
-  id: true,
-  slNo: true,
-  name: true,
-  fatherName: true,
-  phoneNo: true,
-  credit: true,
-  percentage: true,
-  description: true,
-  date: true,
-  active: true,
-  settledAt: true,
-} as const
+	id: true,
+	slNo: true,
+	name: true,
+	fatherName: true,
+	phoneNo: true,
+	credit: true,
+	percentage: true,
+	description: true,
+	date: true,
+	active: true,
+	settledAt: true,
+} as const;
 
 export async function listJinisCharaRecords(data: ListJinisCharaInput) {
-  const where = await buildJinisCharaWhereFilters(data)
-  const { page, pageSize, skip, take } = paginationArgs(data.page, data.pageSize)
-  const filterWhere = await buildJinisCharaWhereFilters({
-    ...data,
-    active: undefined,
-  })
-  const andClause = filterWhere?.AND ?? []
+	const where = await buildJinisCharaWhereFilters(data);
+	const { page, pageSize, skip, take } = paginationArgs(
+		data.page,
+		data.pageSize,
+	);
+	const filterWhere = await buildJinisCharaWhereFilters({
+		...data,
+		active: undefined,
+	});
+	const andClause = filterWhere?.AND ?? [];
 
-  const [records, total, allCount, activeCount, sums] = await Promise.all([
-    prisma.jinisChara.findMany({
-      where,
-      orderBy: [{ date: 'desc' }, { id: 'asc' }],
-      skip,
-      take,
-      select: jinisCharaListSelect,
-    }),
-    prisma.jinisChara.count({ where }),
-    prisma.jinisChara.count({ where: filterWhere }),
-    prisma.jinisChara.count({
-      where: { AND: [...andClause, { active: true }] },
-    }),
-    prisma.jinisChara.aggregate({
-      where,
-      _sum: { credit: true },
-    }),
-  ])
+	const [records, total, allCount, activeCount, sums] = await Promise.all([
+		prisma.jinisChara.findMany({
+			where,
+			orderBy: [{ date: "desc" }, { id: "asc" }],
+			skip,
+			take,
+			select: jinisCharaListSelect,
+		}),
+		prisma.jinisChara.count({ where }),
+		prisma.jinisChara.count({ where: filterWhere }),
+		prisma.jinisChara.count({
+			where: { AND: [...andClause, { active: true }] },
+		}),
+		prisma.jinisChara.aggregate({
+			where,
+			_sum: { credit: true },
+		}),
+	]);
 
-  return {
-    records,
-    total,
-    allCount,
-    activeCount,
-    summary: { credit: sums._sum.credit ?? 0 },
-    page,
-    pageSize,
-  }
+	return {
+		records,
+		total,
+		allCount,
+		activeCount,
+		summary: { credit: sums._sum.credit ?? 0 },
+		page,
+		pageSize,
+	};
 }
 
 export async function listJinisCharaLinkOptions(query?: string) {
-  const searchWhere = await buildLinkOptionsSearchWhere('JinisChara', query)
-  const where = withActiveLinkOptionsFilter(searchWhere)
+	const searchWhere = await buildLinkOptionsSearchWhere("JinisChara", query);
+	const where = withActiveLinkOptionsFilter(searchWhere);
 
-  return prisma.jinisChara.findMany({
-    where,
-    select: {
-      id: true,
-      slNo: true,
-      name: true,
-    },
-    orderBy: { slNo: 'desc' },
-    take: LINK_OPTIONS_LIMIT,
-  })
+	return prisma.jinisChara.findMany({
+		where,
+		select: {
+			id: true,
+			slNo: true,
+			name: true,
+		},
+		orderBy: { slNo: "desc" },
+		take: LINK_OPTIONS_LIMIT,
+	});
 }
 
 async function buildJinisCharaWhereFilters(data: ListJinisCharaInput) {
-  const filters: JinisCharaWhereInput[] = []
+	const filters: JinisCharaWhereInput[] = [];
 
-  if (data.active !== undefined) {
-    filters.push({ active: data.active })
-  }
+	if (data.active !== undefined) {
+		filters.push({ active: data.active });
+	}
 
-  if (data.slNo) {
-    const trimmed = data.slNo.trim()
-    const asNumber = Number(trimmed)
-    if (Number.isInteger(asNumber) && String(asNumber) === trimmed) {
-      filters.push({ slNo: asNumber })
-    } else {
-      const matches = await prisma.$queryRaw<{ id: string }[]>`
+	if (data.slNo) {
+		const trimmed = data.slNo.trim();
+		const asNumber = Number(trimmed);
+		if (Number.isInteger(asNumber) && String(asNumber) === trimmed) {
+			filters.push({ slNo: asNumber });
+		} else {
+			const matches = await prisma.$queryRaw<{ id: string }[]>`
         SELECT id FROM "JinisChara"
         WHERE CAST("slNo" AS TEXT) ILIKE ${`%${trimmed}%`}
-      `
-      filters.push(
-        matches.length > 0
-          ? { id: { in: matches.map((row) => row.id) } }
-          : { id: '__none__' },
-      )
-    }
-  }
+      `;
+			filters.push(
+				matches.length > 0
+					? { id: { in: matches.map((row) => row.id) } }
+					: { id: "__none__" },
+			);
+		}
+	}
 
-  if (data.name) {
-    filters.push({
-      name: { contains: data.name, mode: 'insensitive' },
-    })
-  }
+	if (slNoRangeApplies(data.slNoFrom, data.slNoTo)) {
+		filters.push({
+			slNo: {
+				...(data.slNoFrom !== undefined ? { gte: data.slNoFrom } : {}),
+				...(data.slNoTo !== undefined ? { lte: data.slNoTo } : {}),
+			},
+		});
+	}
 
-  if (data.fatherName) {
-    filters.push({
-      fatherName: { contains: data.fatherName, mode: 'insensitive' },
-    })
-  }
+	if (data.name) {
+		filters.push({
+			name: { contains: data.name, mode: "insensitive" },
+		});
+	}
 
-  if (data.phoneNo) {
-    filters.push({
-      phoneNo: { contains: data.phoneNo, mode: 'insensitive' },
-    })
-  }
+	if (data.fatherName) {
+		filters.push({
+			fatherName: { contains: data.fatherName, mode: "insensitive" },
+		});
+	}
 
-  if (data.creditMin !== undefined || data.creditMax !== undefined) {
-    filters.push({
-      credit: {
-        ...(data.creditMin !== undefined ? { gte: data.creditMin } : {}),
-        ...(data.creditMax !== undefined ? { lte: data.creditMax } : {}),
-      },
-    })
-  }
+	if (data.phoneNo) {
+		filters.push({
+			phoneNo: { contains: data.phoneNo, mode: "insensitive" },
+		});
+	}
 
-  if (data.percentageMin !== undefined || data.percentageMax !== undefined) {
-    filters.push({
-      percentage: {
-        ...(data.percentageMin !== undefined ? { gte: data.percentageMin } : {}),
-        ...(data.percentageMax !== undefined ? { lte: data.percentageMax } : {}),
-      },
-    })
-  }
+	if (data.creditMin !== undefined || data.creditMax !== undefined) {
+		filters.push({
+			credit: {
+				...(data.creditMin !== undefined ? { gte: data.creditMin } : {}),
+				...(data.creditMax !== undefined ? { lte: data.creditMax } : {}),
+			},
+		});
+	}
 
-  if (data.date) {
-    filters.push({
-      date: {
-        gte: dayStart(data.date),
-        lte: dayEnd(data.date),
-      },
-    })
-  } else if (data.from || data.to) {
-    filters.push({
-      date: {
-        ...(data.from ? { gte: dayStart(data.from) } : {}),
-        ...(data.to ? { lte: dayEnd(data.to) } : {}),
-      },
-    })
-  }
+	if (data.percentageMin !== undefined || data.percentageMax !== undefined) {
+		filters.push({
+			percentage: {
+				...(data.percentageMin !== undefined
+					? { gte: data.percentageMin }
+					: {}),
+				...(data.percentageMax !== undefined
+					? { lte: data.percentageMax }
+					: {}),
+			},
+		});
+	}
 
-  return filters.length ? { AND: filters } : undefined
+	if (data.date) {
+		filters.push({
+			date: {
+				gte: dayStart(data.date),
+				lte: dayEnd(data.date),
+			},
+		});
+	} else if (data.from || data.to) {
+		filters.push({
+			date: {
+				...(data.from ? { gte: dayStart(data.from) } : {}),
+				...(data.to ? { lte: dayEnd(data.to) } : {}),
+			},
+		});
+	}
+
+	return filters.length ? { AND: filters } : undefined;
 }
 
 export async function getJinisCharaRecord(data: JinisCharaIdInput) {
-  return prisma.jinisChara.findUnique({
-    where: { id: data.id },
-  })
+	return prisma.jinisChara.findUnique({
+		where: { id: data.id },
+	});
 }
 
 export async function createJinisCharaRecord(
-  data: CreateJinisCharaInput,
-  createdById: string,
+	data: CreateJinisCharaInput,
+	createdById: string,
 ) {
-  const date = canonicalizeCalendarDate(data.date)
-  const record = await prisma.jinisChara.create({
-    data: {
-      name: data.name,
-      fatherName: data.fatherName,
-      phoneNo: data.phoneNo,
-      credit: data.credit,
-      percentage: data.percentage ?? DEFAULT_JINISCHARA_PERCENTAGE,
-      description: data.description || null,
-      date,
-      active: data.active,
-      createdById,
-    },
-  })
+	const date = canonicalizeCalendarDate(data.date);
+	const record = await prisma.jinisChara.create({
+		data: {
+			name: data.name,
+			fatherName: data.fatherName,
+			phoneNo: data.phoneNo,
+			credit: data.credit,
+			percentage: data.percentage ?? DEFAULT_JINISCHARA_PERCENTAGE,
+			description: data.description || null,
+			date,
+			active: data.active,
+			createdById,
+		},
+	});
 
-  await refreshDailyCalculationsForDates([record.date])
-  return record
+	await refreshDailyCalculationsForDates([record.date]);
+	return record;
 }
 
 export async function updateJinisCharaRecord(data: UpdateJinisCharaInput) {
-  const existing = await prisma.jinisChara.findUnique({
-    where: { id: data.id },
-  })
+	const existing = await prisma.jinisChara.findUnique({
+		where: { id: data.id },
+	});
 
-  if (!existing) {
-    return null
-  }
+	if (!existing) {
+		return null;
+	}
 
-  const { id, date: dateInput, settledAt: settledAtInput, ...fields } = data
-  const date = dateInput === undefined
-    ? undefined
-    : canonicalizeCalendarDate(dateInput)
-  const settledAt = canonicalizeOptionalCalendarDate(settledAtInput)
+	const { id, date: dateInput, settledAt: settledAtInput, ...fields } = data;
+	const date =
+		dateInput === undefined ? undefined : canonicalizeCalendarDate(dateInput);
+	const settledAt = canonicalizeOptionalCalendarDate(settledAtInput);
 
-  const record = await prisma.jinisChara.update({
-    where: { id },
-    data: {
-      ...fields,
-      ...(date ? { date } : {}),
-      ...(settledAt !== undefined ? { settledAt } : {}),
-      ...(fields.description !== undefined
-        ? { description: fields.description || null }
-        : {}),
-    },
-  })
+	const record = await prisma.jinisChara.update({
+		where: { id },
+		data: {
+			...fields,
+			...(date ? { date } : {}),
+			...(settledAt !== undefined ? { settledAt } : {}),
+			...(fields.description !== undefined
+				? { description: fields.description || null }
+				: {}),
+		},
+	});
 
-  await refreshDailyCalculationsForDates([
-    existing.date,
-    existing.settledAt,
-    record.date,
-    record.settledAt,
-  ])
-  return record
+	await refreshDailyCalculationsForDates([
+		existing.date,
+		existing.settledAt,
+		record.date,
+		record.settledAt,
+	]);
+	return record;
 }
 
 export async function deleteJinisCharaRecord(data: JinisCharaIdInput) {
-  const existing = await prisma.jinisChara.findUnique({
-    where: { id: data.id },
-  })
+	const existing = await prisma.jinisChara.findUnique({
+		where: { id: data.id },
+	});
 
-  if (!existing) {
-    return null
-  }
+	if (!existing) {
+		return null;
+	}
 
-  await prisma.jinisChara.delete({
-    where: { id: data.id },
-  })
+	await prisma.jinisChara.delete({
+		where: { id: data.id },
+	});
 
-  await refreshDailyCalculationsForDates([existing.date, existing.settledAt])
-  return { id: data.id }
+	await refreshDailyCalculationsForDates([existing.date, existing.settledAt]);
+	return { id: data.id };
 }
 
 export async function settleJinisCharaRecord(data: SettleJinisCharaInput) {
-  const existing = await prisma.jinisChara.findUnique({
-    where: { id: data.id },
-  })
+	const existing = await prisma.jinisChara.findUnique({
+		where: { id: data.id },
+	});
 
-  if (!existing) {
-    return null
-  }
+	if (!existing) {
+		return null;
+	}
 
-  const record = await prisma.jinisChara.update({
-    where: { id: data.id },
-    data: {
-      active: false,
-      settledAt: canonicalizeCalendarDate(data.settledAt ?? new Date()),
-    },
-  })
+	const record = await prisma.jinisChara.update({
+		where: { id: data.id },
+		data: {
+			active: false,
+			settledAt: canonicalizeCalendarDate(data.settledAt ?? new Date()),
+		},
+	});
 
-  await refreshDailyCalculationsForDates([
-    existing.date,
-    existing.settledAt,
-    record.date,
-    record.settledAt,
-  ])
-  return record
+	await refreshDailyCalculationsForDates([
+		existing.date,
+		existing.settledAt,
+		record.date,
+		record.settledAt,
+	]);
+	return record;
 }
 
 export async function sumActiveJinisCharaCredit() {
-  const result = await prisma.jinisChara.aggregate({
-    where: { active: true },
-    _sum: { credit: true },
-  })
+	const result = await prisma.jinisChara.aggregate({
+		where: { active: true },
+		_sum: { credit: true },
+	});
 
-  return result._sum.credit ?? 0
+	return result._sum.credit ?? 0;
 }

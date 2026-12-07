@@ -1,5 +1,6 @@
 import { formatCalendarDate } from '#/lib/calendar-date'
-import { formatJinisWeight } from '#/features/jinis/jinis.utils'
+import { formatJinisCredit, formatJinisWeight } from '#/features/jinis/jinis.utils'
+import { DataTableFrame, numericCellClass } from '@/components/data-table-frame'
 
 import type { CsvJinisPreviewRow } from './admin.csv'
 import { Badge } from '@/components/ui/badge'
@@ -37,7 +38,7 @@ export function AdminJinisPreviewTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/15">
+    <DataTableFrame>
       <Table>
         <TableHeader>
           <TableRow>
@@ -46,9 +47,9 @@ export function AdminJinisPreviewTable({
             <TableHead>Name</TableHead>
             <TableHead>Father's Name</TableHead>
             <TableHead>Date</TableHead>
-            <TableHead>Credit</TableHead>
-            <TableHead>Gold wet</TableHead>
-            <TableHead>Silver wet</TableHead>
+            <TableHead className="text-right">Credit</TableHead>
+            <TableHead className="text-right">Gold wet</TableHead>
+            <TableHead className="text-right">Silver wet</TableHead>
             <TableHead>Address</TableHead>
             <TableHead>Status</TableHead>
           </TableRow>
@@ -65,13 +66,15 @@ export function AdminJinisPreviewTable({
                   ? formatCalendarDate(record.date)
                   : '—'}
               </TableCell>
-              <TableCell>
-                {record.credit
-                  ? record.credit.toLocaleString('en-IN')
-                  : '—'}
+              <TableCell className={numericCellClass}>
+                {record.credit ? formatJinisCredit(record.credit) : '—'}
               </TableCell>
-              <TableCell>{formatJinisWeight(record.goldWeight) ?? '—'}</TableCell>
-              <TableCell>{formatJinisWeight(record.silverWeight) ?? '—'}</TableCell>
+              <TableCell className={numericCellClass}>
+                {formatJinisWeight(record.goldWeight) ?? '—'}
+              </TableCell>
+              <TableCell className={numericCellClass}>
+                {formatJinisWeight(record.silverWeight) ?? '—'}
+              </TableCell>
               <TableCell>{record.address || '—'}</TableCell>
               <TableCell>
                 {record.error ? (
@@ -84,6 +87,6 @@ export function AdminJinisPreviewTable({
           ))}
         </TableBody>
       </Table>
-    </div>
+    </DataTableFrame>
   )
 }

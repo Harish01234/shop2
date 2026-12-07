@@ -124,7 +124,7 @@ function AdminJinisCharaMigrationPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Card className="max-w-xl">
+      <Card className="max-w-xl shadow-none">
         <CardHeader>
           <CardTitle>Upload JinisChara CSV</CardTitle>
           <CardDescription>
@@ -148,7 +148,7 @@ function AdminJinisCharaMigrationPage() {
         </CardContent>
       </Card>
 
-      <Card className="max-w-xl">
+      <Card className="max-w-xl shadow-none">
         <CardHeader>
           <CardTitle>Delete all JinisChara</CardTitle>
           <CardDescription>

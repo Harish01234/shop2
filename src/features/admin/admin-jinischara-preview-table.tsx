@@ -2,6 +2,8 @@ import { formatCalendarDate } from '#/lib/calendar-date'
 
 import type { CsvJinisCharaPreviewRow } from './admin.csv'
 import { DEFAULT_JINISCHARA_PERCENTAGE } from '#/features/jinischara/jinischara.utils'
+import { formatJinisCredit } from '#/features/jinis/jinis.utils'
+import { DataTableFrame, numericCellClass } from '@/components/data-table-frame'
 import { Badge } from '@/components/ui/badge'
 import {
   Empty,
@@ -42,7 +44,7 @@ export function AdminJinisCharaPreviewTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/15">
+    <DataTableFrame>
       <Table>
         <TableHeader>
           <TableRow>
@@ -51,8 +53,8 @@ export function AdminJinisCharaPreviewTable({
             <TableHead>Name</TableHead>
             <TableHead>Father&apos;s Name</TableHead>
             <TableHead>Phone</TableHead>
-            <TableHead>Credit</TableHead>
-            <TableHead>Percentage</TableHead>
+            <TableHead className="text-right">Credit</TableHead>
+            <TableHead className="text-right">Percentage</TableHead>
             <TableHead>Description</TableHead>
             <TableHead>Date</TableHead>
             <TableHead>Status</TableHead>
@@ -66,12 +68,12 @@ export function AdminJinisCharaPreviewTable({
               <TableCell>{record.name || '—'}</TableCell>
               <TableCell>{record.fatherName || '—'}</TableCell>
               <TableCell>{record.phoneNo || '—'}</TableCell>
-              <TableCell>
-                {record.credit
-                  ? record.credit.toLocaleString('en-IN')
-                  : '—'}
+              <TableCell className={numericCellClass}>
+                {record.credit ? formatJinisCredit(record.credit) : '—'}
               </TableCell>
-              <TableCell>{`${record.percentage ?? DEFAULT_JINISCHARA_PERCENTAGE}%`}</TableCell>
+              <TableCell className={numericCellClass}>
+                {`${record.percentage ?? DEFAULT_JINISCHARA_PERCENTAGE}%`}
+              </TableCell>
               <TableCell>{record.description || '—'}</TableCell>
               <TableCell>{formatPreviewDate(record.date)}</TableCell>
               <TableCell>
@@ -85,6 +87,6 @@ export function AdminJinisCharaPreviewTable({
           ))}
         </TableBody>
       </Table>
-    </div>
+    </DataTableFrame>
   )
 }
