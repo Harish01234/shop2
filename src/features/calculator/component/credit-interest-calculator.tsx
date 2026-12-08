@@ -1,4 +1,10 @@
-import { InfoIcon } from "lucide-react";
+import {
+	ChartColumnIcon,
+	CoinsIcon,
+	InfoIcon,
+	PercentIcon,
+	WalletIcon,
+} from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 
 import {
@@ -329,7 +335,12 @@ export function CreditInterestCalculator() {
 
 			<Card size="sm" className="w-full shadow-none">
 				<CardHeader className="gap-1">
-					<CardTitle>Results</CardTitle>
+					<CardTitle className="flex items-center gap-2.5">
+						<span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400">
+							<ChartColumnIcon className="size-4" />
+						</span>
+						Results
+					</CardTitle>
 					<CardDescription>
 						Interest and the total amount payable.
 					</CardDescription>
@@ -342,39 +353,60 @@ export function CreditInterestCalculator() {
 					) : null}
 
 					{result && totalPayable != null ? (
-						<div className="flex flex-col gap-3">
-							<div>
-								<p className="text-pretty text-base font-medium leading-snug">
-									{formatElapsedDuration(result.elapsed)}
-								</p>
-								<p className="mt-0.5 text-sm text-muted-foreground">
-									Rounded up to {result.roundedUpMonths}{" "}
-									{result.roundedUpMonths === 1 ? "month" : "months"}
-									{" · "}
-									{result.days.toLocaleString("en-IN")} days
-								</p>
+						<div className="flex flex-col gap-4">
+							<p className="text-sm text-muted-foreground">
+								{formatElapsedDuration(result.elapsed)}
+								{" · "}
+								Rounded up to {result.roundedUpMonths}{" "}
+								{result.roundedUpMonths === 1 ? "month" : "months"}
+								{" · "}
+								{result.days.toLocaleString("en-IN")} days
+							</p>
+							<div className="flex items-center gap-4 rounded-xl border border-blue-500/35 bg-gradient-to-r from-blue-500/20 via-blue-600/10 to-transparent px-4 py-5 sm:px-5">
+								<span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/20 text-blue-600 dark:text-blue-400">
+									<CoinsIcon className="size-5" />
+								</span>
+								<div className="min-w-0">
+									<p className="text-base font-medium text-blue-700 dark:text-blue-300">
+										Principal
+									</p>
+									<p className="mt-1 text-2xl font-bold tracking-tight text-foreground tabular-nums sm:text-3xl">
+										{formatCalculatorMoney(principal, 0)}
+									</p>
+								</div>
 							</div>
-							<dl className="flex flex-col gap-2 border-t border-border pt-3 text-sm">
-								<div className="flex items-center justify-between gap-3">
-									<dt className="text-muted-foreground">Principal</dt>
-									<dd className="font-medium tabular-nums">
-										{formatCalculatorMoney(principal)}
-									</dd>
-								</div>
-								<div className="flex items-center justify-between gap-3">
-									<dt className="text-muted-foreground">Interest earned</dt>
-									<dd className="font-medium tabular-nums">
+							<div className="flex items-center gap-4 rounded-xl border border-emerald-500/35 bg-gradient-to-r from-emerald-500/20 via-emerald-600/10 to-transparent px-4 py-5 sm:px-5">
+								<span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+									<PercentIcon className="size-5" />
+								</span>
+								<div className="min-w-0">
+									<p className="text-base font-medium text-emerald-700 dark:text-emerald-300">
+										Interest
+									</p>
+									<p className="mt-1 text-2xl font-bold tracking-tight text-foreground tabular-nums sm:text-3xl">
 										{formatCalculatorMoney(result.interestEarned)}
-									</dd>
+									</p>
 								</div>
-							</dl>
-							<div className="rounded-lg border border-primary/20 bg-primary/10 px-3 py-3">
-								<p className="text-xs font-medium text-muted-foreground">
-									Total payable
-								</p>
-								<p className="mt-0.5 font-heading text-3xl font-medium tracking-tight text-primary tabular-nums">
-									{formatCalculatorMoney(totalPayable)}
-								</p>
+							</div>
+							<div className="flex items-center gap-3">
+								<span className="h-px flex-1 bg-border" />
+								<span className="shrink-0 text-sm text-muted-foreground">
+									Total Payable
+								</span>
+								<span className="h-px flex-1 bg-border" />
+							</div>
+							<div className="flex items-center gap-4 rounded-xl border border-blue-500/45 bg-gradient-to-r from-blue-600/30 via-blue-500/15 to-blue-500/5 px-4 py-5 sm:px-5">
+								<span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/25 text-blue-600 dark:text-blue-300">
+									<WalletIcon className="size-5" />
+								</span>
+								<div className="min-w-0">
+									<p className="text-base font-medium text-blue-700 dark:text-blue-200">
+										Total Payable
+									</p>
+									<p className="mt-1 text-3xl font-bold tracking-tight text-blue-600 tabular-nums sm:text-4xl dark:text-blue-400">
+										{formatCalculatorMoney(totalPayable)}
+									</p>
+								</div>
 							</div>
 						</div>
 					) : settledMessage ? null : (

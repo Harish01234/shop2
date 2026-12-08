@@ -146,11 +146,9 @@ export function calculateCreditInterest(
   }
 }
 
-export function formatCalculatorMoney(value: number) {
+export function formatCalculatorMoney(value: number, fractionDigits = 2) {
   return value.toLocaleString('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: fractionDigits,
   })
 }
