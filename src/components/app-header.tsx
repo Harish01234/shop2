@@ -68,23 +68,29 @@ export function AppHeader({
 						<HomeIcon className="size-4" />
 						Home
 					</Link>
-					<Link to="/jinis" search={{ view: "open" }} className={navLinkClass}>
-						<GemIcon className="size-4" />
-						Jinis
-					</Link>
-					<Link
-						to="/jinischara"
-						search={{ view: "open" }}
-						className={navLinkClass}
-					>
-						<PercentIcon className="size-4" />
-						JinisChara
-					</Link>
 					{showAdmin ? (
-						<Link to="/admin" className={navLinkClass}>
-							<ShieldIcon className="size-4" />
-							Admin
-						</Link>
+						<>
+							<Link
+								to="/jinis"
+								search={{ view: "open" }}
+								className={navLinkClass}
+							>
+								<GemIcon className="size-4" />
+								Jinis
+							</Link>
+							<Link
+								to="/jinischara"
+								search={{ view: "open" }}
+								className={navLinkClass}
+							>
+								<PercentIcon className="size-4" />
+								JinisChara
+							</Link>
+							<Link to="/admin" className={navLinkClass}>
+								<ShieldIcon className="size-4" />
+								Admin
+							</Link>
+						</>
 					) : null}
 				</nav>
 
@@ -117,33 +123,35 @@ export function AppHeader({
 									<HomeIcon className="size-4" />
 									Home
 								</Link>
-								<Link
-									to="/jinis"
-									search={{ view: "open" }}
-									className={cn(navLinkClass, "w-full justify-start")}
-									onClick={() => setMenuOpen(false)}
-								>
-									<GemIcon className="size-4" />
-									Jinis
-								</Link>
-								<Link
-									to="/jinischara"
-									search={{ view: "open" }}
-									className={cn(navLinkClass, "w-full justify-start")}
-									onClick={() => setMenuOpen(false)}
-								>
-									<PercentIcon className="size-4" />
-									JinisChara
-								</Link>
 								{showAdmin ? (
-									<Link
-										to="/admin"
-										className={cn(navLinkClass, "w-full justify-start")}
-										onClick={() => setMenuOpen(false)}
-									>
-										<ShieldIcon className="size-4" />
-										Admin
-									</Link>
+									<>
+										<Link
+											to="/jinis"
+											search={{ view: "open" }}
+											className={cn(navLinkClass, "w-full justify-start")}
+											onClick={() => setMenuOpen(false)}
+										>
+											<GemIcon className="size-4" />
+											Jinis
+										</Link>
+										<Link
+											to="/jinischara"
+											search={{ view: "open" }}
+											className={cn(navLinkClass, "w-full justify-start")}
+											onClick={() => setMenuOpen(false)}
+										>
+											<PercentIcon className="size-4" />
+											JinisChara
+										</Link>
+										<Link
+											to="/admin"
+											className={cn(navLinkClass, "w-full justify-start")}
+											onClick={() => setMenuOpen(false)}
+										>
+											<ShieldIcon className="size-4" />
+											Admin
+										</Link>
+									</>
 								) : null}
 								<div className="mt-3 flex items-center justify-between border-t border-border pt-3">
 									<span className="text-sm text-muted-foreground">Account</span>
